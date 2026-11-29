@@ -1,0 +1,39 @@
+<div class="cabecalho">
+  <h1>Preparações</h1>
+  <a mat-flat-button routerLink="/nova">Nova preparação</a>
+</div>
+
+@if (carregando()) {
+  <div class="centro">
+    <mat-spinner diameter="40" aria-label="Carregando"></mat-spinner>
+  </div>
+} @else if (erro()) {
+  <div class="aviso erro" role="alert">
+    <p>{{ erro() }}</p>
+    <button mat-stroked-button (click)="carregar()">Tentar novamente</button>
+  </div>
+} @else if (preparacoes().length === 0) {
+  <div class="aviso">
+    <p>Você ainda não tem nenhuma preparação.</p>
+    <a mat-flat-button routerLink="/nova">Criar a primeira</a>
+  </div>
+} @else {
+  <div class="grade">
+    @for (p of preparacoes(); track p.id) {
+      <mat-card appearance="outlined" class="cartao">
+        <mat-card-header>
+          <mat-card-title>{{ p.cargo }}</mat-card-title>
+          <mat-card-subtitle>{{ p.concurso }} · {{ p.orgao }}</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <span class="selo">{{ rotuloModalidade(p.modalidade) }}</span>
+          <p class="proxima">
+            <strong>Próxima etapa:</strong> cadastrar o conteúdo de estudo.
+          </p>
+          <p class="data">Criada em {{ p.criadaEm | date: 'dd/MM/yyyy' }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}

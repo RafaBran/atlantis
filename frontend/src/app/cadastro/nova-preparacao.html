@@ -1,0 +1,51 @@
+<div class="cabecalho">
+  <h1>Nova preparação</h1>
+</div>
+
+<p class="intro">
+  Pré-edital: informe o órgão, o concurso e o cargo que você quer estudar.
+  O edital não é necessário nesta etapa.
+</p>
+
+<form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
+  <mat-form-field appearance="outline">
+    <mat-label>Órgão</mat-label>
+    <input matInput formControlName="orgao" placeholder="Ex.: SANEAGO" />
+    @if (form.controls.orgao.touched && form.controls.orgao.hasError('required')) {
+      <mat-error>Informe o órgão.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Concurso</mat-label>
+    <input matInput formControlName="concurso" placeholder="Ex.: Concurso 2026" />
+    @if (form.controls.concurso.touched && form.controls.concurso.hasError('required')) {
+      <mat-error>Informe o concurso.</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Cargo</mat-label>
+    <input matInput formControlName="cargo" placeholder="Ex.: Biólogo" />
+    @if (form.controls.cargo.touched && form.controls.cargo.hasError('required')) {
+      <mat-error>Informe o cargo.</mat-error>
+    }
+  </mat-form-field>
+
+  <p class="modalidade">Modalidade: <strong>Pré-edital</strong></p>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  <div class="acoes">
+    <a mat-stroked-button routerLink="/">Cancelar</a>
+    <button mat-flat-button type="submit" [disabled]="enviando()">
+      @if (enviando()) {
+        <mat-spinner diameter="18" aria-label="Salvando"></mat-spinner>
+      } @else {
+        Salvar
+      }
+    </button>
+  </div>
+</form>

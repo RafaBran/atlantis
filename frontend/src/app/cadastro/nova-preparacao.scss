@@ -1,0 +1,33 @@
+.cabecalho h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+}
+
+.intro {
+  margin: 0 0 24px;
+  max-width: 560px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 480px;
+}
+
+.modalidade {
+  margin: 8px 0 0;
+}
+
+.erro {
+  color: var(--mat-sys-error);
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
