@@ -10,7 +10,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-atlantis}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Somente a máquina local acessa o banco (não a rede Wi-Fi)
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - atlantis-pgdata:/var/lib/postgresql
     healthcheck:
