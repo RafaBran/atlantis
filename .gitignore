@@ -44,3 +44,7 @@ docker-compose.override.yml
 
 # Cache do Maven exclusivo do backend (não vai para o repositório)
 backend/.mvn/repository/
+
+# Configuração local do VS Code (caminhos da máquina; não vai para o repositório)
+.vscode/settings.json
+.vscode/maven-settings.xml
