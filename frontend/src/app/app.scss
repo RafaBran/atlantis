@@ -3,3 +3,17 @@
   margin: 0 auto;
   padding: 24px 16px;
 }
+
+.marca {
+  font-weight: 500;
+  margin-right: 24px;
+}
+
+.menu {
+  display: flex;
+  gap: 4px;
+
+  .ativo {
+    font-weight: 600;
+  }
+}

@@ -1,5 +1,9 @@
 <mat-toolbar color="primary">
-  <span>Atlantis</span>
+  <span class="marca">Atlantis</span>
+  <nav class="menu">
+    <a mat-button routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Preparações</a>
+    <a mat-button routerLink="/catalogo" routerLinkActive="ativo">Catálogo</a>
+  </nav>
 </mat-toolbar>
 
 <main class="conteudo">

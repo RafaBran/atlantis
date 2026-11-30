@@ -1,0 +1,76 @@
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+}
+
+.resumo {
+  margin-bottom: 16px;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.subtitulo {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.campo {
+  flex: 1;
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.sucesso {
+  color: var(--mat-sys-primary);
+}
+
+.erro {
+  color: var(--mat-sys-error);
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--mat-sys-surface-container);
+  }
+
+  span:first-child {
+    flex: 1;
+  }
+}
+
+.nivel {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -32,6 +32,7 @@
             <strong>Próxima etapa:</strong> cadastrar o conteúdo de estudo.
           </p>
           <p class="data">Criada em {{ p.criadaEm | date: 'dd/MM/yyyy' }}</p>
+          <a mat-stroked-button [routerLink]="['/preparacoes', p.id]">Conteúdos</a>
         </mat-card-content>
       </mat-card>
     }

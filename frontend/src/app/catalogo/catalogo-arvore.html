@@ -1,0 +1,113 @@
+<div class="cabecalho">
+  <h1>Catálogo de conteúdos</h1>
+  <a mat-stroked-button routerLink="/">Voltar às preparações</a>
+</div>
+
+<p class="intro">
+  Cadastre as disciplinas, os tópicos e os subtópicos uma vez. Depois, cada preparação escolhe
+  quais deles estuda. Nomes repetidos dentro do mesmo nível não são aceitos.
+</p>
+
+@if (mensagem()) {
+  <p class="sucesso" role="status">{{ mensagem() }}</p>
+}
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+<div class="formularios">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Nova disciplina</h2>
+      <form [formGroup]="formDisciplina" (ngSubmit)="salvarDisciplina()" class="linha">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" placeholder="Ex.: Ecologia" />
+        </mat-form-field>
+        <button mat-flat-button type="submit">Adicionar</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Novo tópico</h2>
+      <form [formGroup]="formTopico" (ngSubmit)="salvarTopico()" class="coluna">
+        <mat-form-field appearance="outline">
+          <mat-label>Disciplina</mat-label>
+          <mat-select formControlName="disciplinaId">
+            @for (d of arvore(); track d.id) {
+              <mat-option [value]="d.id">{{ d.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nome do tópico</mat-label>
+          <input matInput formControlName="nome" placeholder="Ex.: Ciclos biogeoquímicos" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Descrição (opcional)</mat-label>
+          <textarea matInput formControlName="descricao" rows="2"></textarea>
+        </mat-form-field>
+        <div><button mat-flat-button type="submit">Adicionar tópico</button></div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Novo subtópico</h2>
+      <form [formGroup]="formSubtopico" (ngSubmit)="salvarSubtopico()" class="coluna">
+        <mat-form-field appearance="outline">
+          <mat-label>Tópico</mat-label>
+          <mat-select formControlName="topicoId">
+            @for (t of topicosPlanos(); track t.id) {
+              <mat-option [value]="t.id">{{ t.rotulo }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nome do subtópico</mat-label>
+          <input matInput formControlName="nome" placeholder="Ex.: Ciclo do carbono" />
+        </mat-form-field>
+        <div><button mat-flat-button type="submit">Adicionar subtópico</button></div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<h2>Árvore</h2>
+
+@if (carregando()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (arvore().length === 0) {
+  <p>Nenhuma disciplina cadastrada ainda.</p>
+} @else {
+  <ul class="arvore">
+    @for (d of arvore(); track d.id) {
+      <li>
+        <strong>{{ d.nome }}</strong>
+        @if (d.topicos.length === 0) {
+          <span class="vazio"> (sem tópicos)</span>
+        }
+        <ul>
+          @for (t of d.topicos; track t.id) {
+            <li>
+              {{ t.nome }}
+              @if (t.descricao) {
+                <span class="descricao"> — {{ t.descricao }}</span>
+              }
+              @if (t.subtopicos.length > 0) {
+                <ul>
+                  @for (s of t.subtopicos; track s.id) {
+                    <li>{{ s.nome }}</li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ul>
+}

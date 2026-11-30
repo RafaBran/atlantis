@@ -1,0 +1,63 @@
+<div class="cabecalho">
+  <a mat-stroked-button routerLink="/">Voltar</a>
+  <h1>Conteúdos da preparação</h1>
+</div>
+
+@if (carregando()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else {
+  @if (preparacao(); as p) {
+    <mat-card appearance="outlined" class="resumo">
+      <mat-card-content>
+        <p class="titulo">{{ p.cargo }}</p>
+        <p class="subtitulo">{{ p.concurso }} · {{ p.orgao }} · Pré-edital</p>
+      </mat-card-content>
+    </mat-card>
+  } @else if (!erro()) {
+    <p class="erro" role="alert">Preparação não encontrada.</p>
+  }
+
+  @if (mensagem()) {
+    <p class="sucesso" role="status">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Vincular conteúdo do catálogo</h2>
+      <div class="linha">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Disciplina, tópico ou subtópico</mat-label>
+          <mat-select [formControl]="escolha">
+            @for (o of opcoesDisponiveis(); track o.valor) {
+              <mat-option [value]="o.valor">{{ o.rotulo }}</mat-option>
+            } @empty {
+              <mat-option disabled>Nenhum item disponível. Cadastre no catálogo primeiro.</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button type="button" (click)="vincular()" [disabled]="opcoesDisponiveis().length === 0">
+          Vincular
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <h2>Vinculados</h2>
+
+  @if (vinculos().length === 0) {
+    <p>Nenhum conteúdo vinculado ainda.</p>
+  } @else {
+    <ul class="lista">
+      @for (v of vinculos(); track v.id) {
+        <li>
+          <span>{{ v.caminho }}</span>
+          <span class="nivel">{{ v.nivel === 'DISCIPLINA' ? 'disciplina' : v.nivel === 'TOPICO' ? 'tópico' : 'subtópico' }}</span>
+          <button mat-stroked-button type="button" (click)="desvincular(v)">Remover</button>
+        </li>
+      }
+    </ul>
+  }
+}
