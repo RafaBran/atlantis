@@ -34,3 +34,12 @@ export interface PainelResposta {
   cargos: CargoPainel[];
   proximasAcoes: string[];
 }
+
+export interface EditalResumo {
+  id: number;
+  numero: number;
+  nomeArquivo: string;
+  tamanhoBytes: number;
+  sha256: string;
+  enviadoEm: string;
+}

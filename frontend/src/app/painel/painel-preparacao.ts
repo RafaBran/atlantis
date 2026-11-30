@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,17 +12,19 @@ import { switchMap } from 'rxjs';
 import { CadastroApi } from '../cadastro/cadastro-api';
 import { mensagemDeErro } from '../cadastro/preparacoes-lista';
 import { PainelApi } from './painel-api';
-import { PainelResposta } from './modelos';
+import { EditalResumo, PainelResposta } from './modelos';
 
 /**
- * Central de comando de uma preparação: situação, conteúdos, cargos do concurso e
- * próximas ações. Trocar de cargo é abrir a preparação de outro cargo (decisão D25).
+ * Central de comando de uma preparação: situação, conteúdos, cargos do concurso,
+ * próximas ações e editais enviados. Trocar de cargo é abrir a preparação de outro cargo (D25).
  */
 @Component({
   selector: 'app-painel-preparacao',
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    DatePipe,
+    DecimalPipe,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -38,10 +41,14 @@ export class PainelPreparacao {
   private readonly cadastro = inject(CadastroApi);
 
   readonly painel = signal<PainelResposta | null>(null);
+  readonly editais = signal<EditalResumo[]>([]);
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly mensagem = signal<string | null>(null);
   readonly salvandoCargo = signal(false);
+  readonly enviandoEdital = signal(false);
+  readonly erroEdital = signal<string | null>(null);
+  readonly arquivoEscolhido = signal<File | null>(null);
 
   readonly novoCargo = new FormControl('', {
     nonNullable: true,
@@ -57,10 +64,13 @@ export class PainelPreparacao {
     this.carregando.set(true);
     this.erro.set(null);
     this.mensagem.set(null);
+    this.erroEdital.set(null);
+    this.arquivoEscolhido.set(null);
     this.painelApi.buscar(preparacaoId).subscribe({
       next: (p) => {
         this.painel.set(p);
         this.carregando.set(false);
+        this.recarregarEditais(preparacaoId);
       },
       error: (e: unknown) => {
         this.painel.set(null);
@@ -68,6 +78,40 @@ export class PainelPreparacao {
         this.carregando.set(false);
       },
     });
+  }
+
+  selecionarArquivo(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    this.erroEdital.set(null);
+    this.arquivoEscolhido.set(entrada.files?.[0] ?? null);
+  }
+
+  enviarEdital(): void {
+    const p = this.painel();
+    const arquivo = this.arquivoEscolhido();
+    if (!p || !arquivo) {
+      this.erroEdital.set('Escolha um arquivo PDF antes de enviar.');
+      return;
+    }
+    this.enviandoEdital.set(true);
+    this.erroEdital.set(null);
+    this.mensagem.set(null);
+    this.painelApi.enviarEdital(p.preparacao.id, arquivo).subscribe({
+      next: (criado) => {
+        this.enviandoEdital.set(false);
+        this.arquivoEscolhido.set(null);
+        this.mensagem.set(`Edital enviado como versão ${criado.numero}.`);
+        this.recarregarEditais(p.preparacao.id);
+      },
+      error: (e: unknown) => {
+        this.enviandoEdital.set(false);
+        this.erroEdital.set(mensagemDeErro(e, 'Não foi possível enviar o edital.'));
+      },
+    });
+  }
+
+  urlArquivo(numero: number): string {
+    return this.painelApi.urlArquivo(this.painel()!.preparacao.id, numero);
   }
 
   /** Cria o cargo no concurso atual e a preparação pré-edital dele, depois abre a nova preparação. */
@@ -91,6 +135,13 @@ export class PainelPreparacao {
         this.salvandoCargo.set(false);
         this.erro.set(mensagemDeErro(e, 'Não foi possível adicionar o cargo.'));
       },
+    });
+  }
+
+  private recarregarEditais(preparacaoId: number): void {
+    this.painelApi.listarEditais(preparacaoId).subscribe({
+      next: (lista) => this.editais.set(lista),
+      error: (e: unknown) => this.erroEdital.set(mensagemDeErro(e, 'Não foi possível listar os editais.')),
     });
   }
 }

@@ -41,6 +41,41 @@
     </mat-card-content>
   </mat-card>
 
+  <h2>Edital</h2>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <p class="ajuda">
+        Envie o PDF do edital quando ele for publicado. Cada envio vira uma nova versão, e as anteriores são mantidas.
+        O arquivo fica guardado no banco de dados.
+      </p>
+      <div class="envio">
+        <input type="file" accept="application/pdf,.pdf" (change)="selecionarArquivo($event)"
+               aria-label="Arquivo PDF do edital" />
+        <button mat-flat-button type="button" (click)="enviarEdital()"
+                [disabled]="enviandoEdital() || !arquivoEscolhido()">
+          @if (enviandoEdital()) { Enviando... } @else { Enviar edital }
+        </button>
+      </div>
+      @if (erroEdital()) {
+        <p class="erro" role="alert">{{ erroEdital() }}</p>
+      }
+
+      @if (editais().length === 0) {
+        <p class="vazio">Nenhum edital enviado ainda.</p>
+      } @else {
+        <ul class="versoes">
+          @for (e of editais(); track e.id) {
+            <li>
+              <span class="nome">Versão {{ e.numero }} — {{ e.nomeArquivo }}</span>
+              <span class="detalhe">{{ e.enviadoEm | date: 'dd/MM/yyyy HH:mm' }} · {{ e.tamanhoBytes / 1024 | number: '1.0-0' }} KB</span>
+              <a mat-stroked-button [href]="urlArquivo(e.numero)" download>Baixar</a>
+            </li>
+          }
+        </ul>
+      }
+    </mat-card-content>
+  </mat-card>
+
   <h2>Cargos deste concurso</h2>
   <ul class="cargos">
     @for (c of p.cargos; track c.cargoId) {
