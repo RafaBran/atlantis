@@ -1,0 +1,103 @@
+<div class="cabecalho">
+  <a mat-stroked-button routerLink="/">Voltar às preparações</a>
+</div>
+
+@if (carregando() && !extracao()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (erro() && !extracao()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+} @else if (extracao(); as e) {
+  <h1>Estrutura extraída do edital</h1>
+  <p class="subtitulo">
+    {{ e.nomeArquivo }} · versão {{ e.numeroVersaoEdital }} · modelo {{ e.modelo }}
+  </p>
+  <span class="selo" [class.aprovada]="e.status === 'APROVADA'" [class.descartada]="e.status === 'DESCARTADA'">
+    {{ e.status === 'PROPOSTA' ? 'Em revisão' : e.status === 'APROVADA' ? 'Aprovada' : 'Descartada' }}
+  </span>
+
+  <mat-card appearance="outlined" class="aviso">
+    <mat-card-content>
+      @if (proposta()) {
+        <p>
+          Revise antes de aprovar. Confira se cada item corresponde ao texto original do edital
+          (use "Ver texto original"). Nada é criado no catálogo automaticamente.
+        </p>
+      } @else if (e.status === 'APROVADA') {
+        <p>Esta estrutura foi aprovada e não pode mais ser alterada.</p>
+      } @else {
+        <p>Esta extração foi descartada.</p>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (mensagem()) {
+    <p class="sucesso" role="status">{{ mensagem() }}</p>
+  }
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (e.disciplinas.length === 0) {
+    <p>A estrutura está vazia. Descarte esta extração e tente de novo.</p>
+  }
+
+  <ul class="arvore">
+    @for (d of e.disciplinas; track d.id) {
+      <ng-container *ngTemplateOutlet="no; context: { $implicit: d, nivelRotulo: 'Disciplina' }"></ng-container>
+    }
+  </ul>
+
+  @if (proposta()) {
+    <div class="acoes">
+      <button mat-stroked-button type="button" (click)="descartar()" [disabled]="ocupado()">Descartar</button>
+      <button mat-flat-button type="button" (click)="aprovar()" [disabled]="ocupado() || e.disciplinas.length === 0">
+        Aprovar estrutura
+      </button>
+    </div>
+  }
+}
+
+<!-- Um nó da árvore. Recursivo: disciplina → tópicos → subtópicos. -->
+<ng-template #no let-item let-rotulo="nivelRotulo">
+  <li class="no">
+    <div class="linha">
+      @if (editandoId() === item.id) {
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>{{ rotulo }}</mat-label>
+          <input matInput [formControl]="rascunho" />
+        </mat-form-field>
+        <button mat-flat-button type="button" (click)="salvarEdicao(item)" [disabled]="ocupado()">Salvar</button>
+        <button mat-stroked-button type="button" (click)="cancelarEdicao()">Cancelar</button>
+      } @else {
+        <span class="nome">{{ item.nome }}</span>
+        @if (item.escopo) {
+          <span class="selo pequeno">
+            {{ item.escopo === 'COMUM' ? 'Comum a todos os cargos' : 'Específica: ' + item.cargo }}
+          </span>
+        }
+        @if (item.pagina) {
+          <span class="pagina">p. {{ item.pagina }}</span>
+        }
+        @if (proposta()) {
+          <button mat-stroked-button type="button" (click)="iniciarEdicao(item)">Editar</button>
+          <button mat-stroked-button type="button" (click)="remover(item)" [disabled]="ocupado()">Remover</button>
+        }
+      }
+    </div>
+
+    @if (item.textoOriginal) {
+      <details class="texto">
+        <summary>Ver texto original</summary>
+        <p>{{ item.textoOriginal }}</p>
+      </details>
+    }
+
+    @if (item.filhos.length > 0) {
+      <ul>
+        @for (f of item.filhos; track f.id) {
+          <ng-container *ngTemplateOutlet="no; context: { $implicit: f, nivelRotulo: f.nivel === 'TOPICO' ? 'Tópico' : 'Subtópico' }"></ng-container>
+        }
+      </ul>
+    }
+  </li>
+</ng-template>

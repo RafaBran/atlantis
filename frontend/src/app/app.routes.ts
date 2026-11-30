@@ -21,5 +21,9 @@ export const routes: Routes = [
     path: 'preparacoes/:id/conteudos',
     loadComponent: () => import('./catalogo/preparacao-conteudos').then((m) => m.PreparacaoConteudos),
   },
+  {
+    path: 'extracoes/:id',
+    loadComponent: () => import('./extracao/extracao-revisao').then((m) => m.ExtracaoRevisao),
+  },
   { path: '**', redirectTo: '' },
 ];

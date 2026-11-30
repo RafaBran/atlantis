@@ -19,6 +19,8 @@ public class TratadorErros {
             case INVALIDO -> HttpStatus.BAD_REQUEST;
             case NAO_ENCONTRADO -> HttpStatus.NOT_FOUND;
             case CONFLITO -> HttpStatus.CONFLICT;
+            case SERVICO_EXTERNO -> HttpStatus.BAD_GATEWAY;
+            case SERVICO_INDISPONIVEL -> HttpStatus.SERVICE_UNAVAILABLE;
         };
         return ResponseEntity.status(status)
                 .body(ProblemDetail.forStatusAndDetail(status, erro.getMessage()));

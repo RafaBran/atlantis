@@ -69,12 +69,35 @@
               <span class="nome">Versão {{ e.numero }} — {{ e.nomeArquivo }}</span>
               <span class="detalhe">{{ e.enviadoEm | date: 'dd/MM/yyyy HH:mm' }} · {{ e.tamanhoBytes / 1024 | number: '1.0-0' }} KB</span>
               <a mat-stroked-button [href]="urlArquivo(e.numero)" download>Baixar</a>
+              <button mat-stroked-button type="button" (click)="extrairEstrutura(e)"
+                      [disabled]="extraindo() !== null">
+                @if (extraindo() === e.id) { Analisando... } @else { Extrair estrutura }
+              </button>
             </li>
           }
         </ul>
       }
     </mat-card-content>
   </mat-card>
+
+  @if (erroExtracao()) {
+    <p class="erro" role="alert">{{ erroExtracao() }}</p>
+  }
+
+  @if (extracoes().length > 0) {
+    <h2>Estruturas extraídas do edital</h2>
+    <ul class="versoes">
+      @for (x of extracoes(); track x.id) {
+        <li>
+          <span class="nome">Versão {{ x.numeroVersao }} do edital · {{ x.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="selo">
+            {{ x.status === 'PROPOSTA' ? 'Em revisão' : x.status === 'APROVADA' ? 'Aprovada' : 'Descartada' }}
+          </span>
+          <a mat-stroked-button [routerLink]="['/extracoes', x.id]">Abrir</a>
+        </li>
+      }
+    </ul>
+  }
 
   <h2>Cargos deste concurso</h2>
   <ul class="cargos">

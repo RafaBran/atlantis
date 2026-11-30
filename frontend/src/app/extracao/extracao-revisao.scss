@@ -1,0 +1,117 @@
+.cabecalho {
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.subtitulo {
+  margin: 4px 0 8px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.selo {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+
+  &.aprovada {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.descartada {
+    background: var(--mat-sys-surface-container-highest);
+  }
+
+  &.pequeno {
+    margin-left: 8px;
+    font-size: 0.75rem;
+  }
+}
+
+.aviso {
+  margin: 16px 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.arvore {
+  list-style: none;
+  padding-left: 0;
+
+  ul {
+    list-style: none;
+    padding-left: 24px;
+    border-left: 2px solid var(--mat-sys-outline-variant);
+    margin-left: 6px;
+  }
+}
+
+.no {
+  margin: 8px 0;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container);
+}
+
+.nome {
+  font-weight: 500;
+  flex: 1;
+  min-width: 200px;
+}
+
+.pagina {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.texto {
+  margin: 4px 0 4px 8px;
+  font-size: 0.9rem;
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    white-space: pre-wrap;
+  }
+}
+
+.campo {
+  flex: 1;
+  min-width: 240px;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.sucesso {
+  color: var(--mat-sys-primary);
+}
+
+.erro {
+  color: var(--mat-sys-error);
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}

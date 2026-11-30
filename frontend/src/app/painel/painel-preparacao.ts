@@ -11,6 +11,8 @@ import { switchMap } from 'rxjs';
 
 import { CadastroApi } from '../cadastro/cadastro-api';
 import { mensagemDeErro } from '../cadastro/preparacoes-lista';
+import { ExtracaoApi } from '../extracao/extracao-api';
+import { ExtracaoResumo } from '../extracao/modelos';
 import { PainelApi } from './painel-api';
 import { EditalResumo, PainelResposta } from './modelos';
 
@@ -39,9 +41,13 @@ export class PainelPreparacao {
   private readonly router = inject(Router);
   private readonly painelApi = inject(PainelApi);
   private readonly cadastro = inject(CadastroApi);
+  private readonly extracaoApi = inject(ExtracaoApi);
 
   readonly painel = signal<PainelResposta | null>(null);
   readonly editais = signal<EditalResumo[]>([]);
+  readonly extracoes = signal<ExtracaoResumo[]>([]);
+  readonly extraindo = signal<number | null>(null);
+  readonly erroExtracao = signal<string | null>(null);
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly mensagem = signal<string | null>(null);
@@ -71,6 +77,7 @@ export class PainelPreparacao {
         this.painel.set(p);
         this.carregando.set(false);
         this.recarregarEditais(preparacaoId);
+        this.recarregarExtracoes(preparacaoId);
       },
       error: (e: unknown) => {
         this.painel.set(null);
@@ -135,6 +142,29 @@ export class PainelPreparacao {
         this.salvandoCargo.set(false);
         this.erro.set(mensagemDeErro(e, 'Não foi possível adicionar o cargo.'));
       },
+    });
+  }
+
+  /** Pede à IA a estrutura do edital e abre a tela de revisão da proposta. */
+  extrairEstrutura(edital: EditalResumo): void {
+    this.extraindo.set(edital.id);
+    this.erroExtracao.set(null);
+    this.extracaoApi.extrair(edital.id, this.painel()?.preparacao.cargo ?? null).subscribe({
+      next: (detalhe) => {
+        this.extraindo.set(null);
+        this.router.navigate(['/extracoes', detalhe.id]);
+      },
+      error: (e: unknown) => {
+        this.extraindo.set(null);
+        this.erroExtracao.set(mensagemDeErro(e, 'Não foi possível extrair a estrutura do edital.'));
+      },
+    });
+  }
+
+  private recarregarExtracoes(preparacaoId: number): void {
+    this.extracaoApi.listarDaPreparacao(preparacaoId).subscribe({
+      next: (lista) => this.extracoes.set(lista),
+      error: () => this.extracoes.set([]),
     });
   }
 
