@@ -1,0 +1,36 @@
+// Contratos da tela operacional da preparação. Espelham PainelRespostas do backend.
+import { Modalidade } from '../cadastro/modelos';
+
+export interface PreparacaoResumo {
+  id: number;
+  cargoId: number;
+  cargo: string;
+  concursoId: number;
+  concurso: string;
+  orgaoId: number;
+  orgao: string;
+  modalidade: Modalidade;
+  criadaEm: string;
+}
+
+export interface ContagemConteudos {
+  disciplinas: number;
+  topicos: number;
+  subtopicos: number;
+  total: number;
+}
+
+export interface CargoPainel {
+  cargoId: number;
+  nome: string;
+  preparacaoId: number | null;
+  atual: boolean;
+}
+
+export interface PainelResposta {
+  preparacao: PreparacaoResumo;
+  situacao: string;
+  conteudos: ContagemConteudos;
+  cargos: CargoPainel[];
+  proximasAcoes: string[];
+}

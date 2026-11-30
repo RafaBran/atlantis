@@ -70,12 +70,12 @@ export class PreparacaoConteudos {
     this.carregando.set(true);
     this.erro.set(null);
     forkJoin({
-      preparacoes: this.cadastro.listarPreparacoes(),
+      preparacao: this.cadastro.buscarPreparacao(this.preparacaoId),
       arvore: this.catalogo.listarArvore(),
       vinculos: this.catalogo.listarVinculos(this.preparacaoId),
     }).subscribe({
-      next: ({ preparacoes, arvore, vinculos }) => {
-        this.preparacao.set(preparacoes.find((p) => p.id === this.preparacaoId) ?? null);
+      next: ({ preparacao, arvore, vinculos }) => {
+        this.preparacao.set(preparacao);
         this.vinculos.set(vinculos);
         this.opcoes.set(montarOpcoes(arvore));
         this.carregando.set(false);

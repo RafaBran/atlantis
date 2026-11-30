@@ -1,0 +1,72 @@
+<div class="cabecalho">
+  <a mat-stroked-button routerLink="/">Voltar às preparações</a>
+</div>
+
+@if (carregando()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+} @else if (painel(); as p) {
+  <h1>{{ p.preparacao.cargo }}</h1>
+  <p class="subtitulo">{{ p.preparacao.concurso }} · {{ p.preparacao.orgao }}</p>
+  <span class="selo">{{ p.situacao }}</span>
+
+  @if (mensagem()) {
+    <p class="sucesso" role="status">{{ mensagem() }}</p>
+  }
+
+  <div class="indicadores">
+    <mat-card appearance="outlined"><mat-card-content>
+      <span class="numero">{{ p.conteudos.disciplinas }}</span><span>disciplinas</span>
+    </mat-card-content></mat-card>
+    <mat-card appearance="outlined"><mat-card-content>
+      <span class="numero">{{ p.conteudos.topicos }}</span><span>tópicos</span>
+    </mat-card-content></mat-card>
+    <mat-card appearance="outlined"><mat-card-content>
+      <span class="numero">{{ p.conteudos.subtopicos }}</span><span>subtópicos</span>
+    </mat-card-content></mat-card>
+  </div>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Próximas ações</h2>
+      <ul>
+        @for (acao of p.proximasAcoes; track acao) {
+          <li>{{ acao }}</li>
+        }
+      </ul>
+      <a mat-flat-button [routerLink]="['/preparacoes', p.preparacao.id, 'conteudos']">
+        Gerenciar conteúdos
+      </a>
+    </mat-card-content>
+  </mat-card>
+
+  <h2>Cargos deste concurso</h2>
+  <ul class="cargos">
+    @for (c of p.cargos; track c.cargoId) {
+      <li>
+        <span class="nome">{{ c.nome }}</span>
+        @if (c.atual) {
+          <span class="selo">Atual</span>
+        } @else if (c.preparacaoId) {
+          <a mat-stroked-button [routerLink]="['/preparacoes', c.preparacaoId]">Abrir</a>
+        } @else {
+          <span class="vazio">sem preparação</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <h2>Adicionar outro cargo a este concurso</h2>
+      <form class="linha" (ngSubmit)="adicionarCargo()">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Nome do cargo</mat-label>
+          <input matInput [formControl]="novoCargo" placeholder="Ex.: Analista" />
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="salvandoCargo()">Adicionar</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

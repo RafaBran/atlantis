@@ -39,4 +39,8 @@ export class CadastroApi {
   criarPreparacao(cargoId: number, modalidade: Modalidade): Observable<PreparacaoResposta> {
     return this.http.post<PreparacaoResposta>(`${this.base}/preparacoes`, { cargoId, modalidade });
   }
+
+  buscarPreparacao(id: number): Observable<PreparacaoResposta> {
+    return this.http.get<PreparacaoResposta>(`${this.base}/preparacoes/${id}`);
+  }
 }

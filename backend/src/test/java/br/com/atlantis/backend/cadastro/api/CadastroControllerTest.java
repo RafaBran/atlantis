@@ -94,4 +94,25 @@ class CadastroControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Concurso não encontrado."));
     }
+
+    @Test
+    void preparacaoPorId_existente_retorna200() throws Exception {
+        when(consultas.preparacaoPorId(7L)).thenReturn(new CadastroRespostas.PreparacaoResponse(
+                7L, 3L, "Biólogo", 2L, "Concurso 2026", 1L, "SANEAGO",
+                br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL, java.time.Instant.now()));
+
+        mvc.perform(get("/api/preparacoes/7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cargo").value("Biólogo"));
+    }
+
+    @Test
+    void preparacaoPorId_inexistente_retorna404() throws Exception {
+        when(consultas.preparacaoPorId(99L)).thenThrow(
+                ErroNegocio.naoEncontrado("Preparação não encontrada."));
+
+        mvc.perform(get("/api/preparacoes/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Preparação não encontrada."));
+    }
 }

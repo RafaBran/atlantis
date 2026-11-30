@@ -101,6 +101,11 @@ public class CadastroController {
         return consultas.listarPreparacoes();
     }
 
+    @GetMapping("/preparacoes/{id}")
+    public PreparacaoResponse preparacaoPorId(@PathVariable Long id) {
+        return consultas.preparacaoPorId(id);
+    }
+
     @PostMapping("/preparacoes")
     public ResponseEntity<PreparacaoResponse> criarPreparacao(@RequestBody PreparacaoRequest request) {
         if (request == null) {
