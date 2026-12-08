@@ -1,38 +1,246 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Atlantis: tema global e sistema de componentes. Diretrizes em local/diretrizes_visuais.md.
 @use '@angular/material' as mat;
+@use 'paleta-atlantis' as paleta;
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: paleta.$atlantis-oceano,
+        tertiary: paleta.$atlantis-perola,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+
+  // Contornos neutros e legíveis (a paleta derivada deixava as bordas pretas ou invisíveis).
+  --mat-sys-outline: #6f8189;
+  --mat-sys-outline-variant: #d3dde1;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
   color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
+  background-color: var(--mat-sys-surface-container-low);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
-  height: 100%;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+// ------------------------------------------------------------------ tipografia
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+  margin: 32px 0 12px;
+  color: var(--mat-sys-on-surface);
+}
+
+h3 {
+  font: var(--mat-sys-title-medium);
+  margin: 20px 0 8px;
+}
+
+p {
+  margin: 0 0 12px;
+  line-height: 1.55;
+}
+
+// Texto de apoio: subtítulos, ajudas e legendas.
+.subtitulo,
+.ajuda,
+.intro,
+.caminho,
+.detalhe,
+.data {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.intro,
+.ajuda {
+  max-width: 68ch;
+}
+
+// ------------------------------------------------------------------ cartões
+
+mat-card.mat-mdc-card,
+.mat-mdc-card {
+  --mdc-outlined-card-container-shape: 16px;
+  --mdc-outlined-card-outline-color: var(--mat-sys-outline-variant);
+  --mdc-outlined-card-container-color: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant) !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.mat-mdc-card.cartao-interativo:hover {
+  border-color: var(--mat-sys-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 18px rgb(0 0 0 / 0.06);
+}
+
+// ------------------------------------------------------------------ cabeçalho de página
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.cabecalho > div,
+.cabecalho > h1 {
+  min-width: 0;
+}
+
+// ------------------------------------------------------------------ selos e estados
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  white-space: nowrap;
+
+  &.aprovada,
+  &.sucesso {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.descartada,
+  &.erro {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  &.ia {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  &.pequeno {
+    font: var(--mat-sys-label-small);
+  }
+}
+
+// Mensagens de retorno: sucesso, erro e aviso.
+.sucesso,
+.erro,
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font: var(--mat-sys-body-medium);
+  border-left: 4px solid currentColor;
+}
+
+.sucesso {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.erro {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.aviso {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+// Estado vazio: centralizado, com orientação do que fazer.
+.vazio {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--mat-sys-outline-variant);
+  border-radius: 16px;
+}
+
+.centro {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+// ------------------------------------------------------------------ ações e layout
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+// Listas de itens (linha por registro), com separador suave.
+.lista,
+.versoes,
+.cargos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 12px;
+    background: var(--mat-sys-surface-container-lowest);
+  }
+}
+
+.campo {
+  width: 100%;
+  max-width: 480px;
+}
+
+mat-form-field {
+  width: 100%;
+  max-width: 480px;
+}
+
+// Foco visível para teclado, sempre.
+:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

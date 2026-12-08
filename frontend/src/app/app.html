@@ -1,10 +1,23 @@
-<mat-toolbar color="primary">
-  <span class="marca">Atlantis</span>
-  <nav class="menu">
-    <a mat-button routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">Preparações</a>
-    <a mat-button routerLink="/catalogo" routerLinkActive="ativo">Catálogo</a>
+<header class="barra">
+  <a class="marca" routerLink="/" aria-label="Atlantis, página inicial">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M4 12c6-3 11-3 16 1v22c-5-4-10-4-16-1z" fill="currentColor" opacity="0.55" />
+      <path d="M36 12c-6-3-11-3-16 1v22c5-4 10-4 16-1z" fill="currentColor" />
+      <path d="M6 30c4-2 8-2 12 1M22 31c4-3 8-3 12-1" stroke="var(--mat-sys-tertiary)" stroke-width="2"
+            stroke-linecap="round" fill="none" />
+    </svg>
+    <span class="nome-marca">Atlantis</span>
+  </a>
+
+  <nav class="menu" aria-label="Principal">
+    <a routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
+      <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>Preparações
+    </a>
+    <a routerLink="/catalogo" routerLinkActive="ativo">
+      <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>Catálogo
+    </a>
   </nav>
-</mat-toolbar>
+</header>
 
 <main class="conteudo">
   <router-outlet />

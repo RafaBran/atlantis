@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Observable, map, of, switchMap } from 'rxjs';
 
+import { CORES_PREPARACAO, CorPreparacao } from './cores';
 import { mensagemDeErro } from './preparacoes-lista';
 import { CadastroApi } from './cadastro-api';
 import { NomeResposta } from './modelos';
@@ -51,6 +52,9 @@ export class NovaPreparacao {
     }),
   });
 
+  readonly cores = CORES_PREPARACAO;
+  /** null = o sistema escolhe a cor menos usada. */
+  readonly corEscolhida = signal<CorPreparacao | null>(null);
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
 
@@ -67,7 +71,7 @@ export class NovaPreparacao {
     this.obterOuCriarOrgao(orgao.trim()).pipe(
       switchMap((o) => this.api.criarConcurso(concurso.trim(), o.id)),
       switchMap((c) => this.api.criarCargo(c.id, cargo.trim())),
-      switchMap((g) => this.api.criarPreparacao(g.id, 'PRE_EDITAL')),
+      switchMap((g) => this.api.criarPreparacao(g.id, 'PRE_EDITAL', this.corEscolhida())),
     ).subscribe({
       next: () => this.router.navigate(['/']),
       error: (e: unknown) => {

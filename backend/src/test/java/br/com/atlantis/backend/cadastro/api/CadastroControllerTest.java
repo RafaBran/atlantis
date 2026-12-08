@@ -68,7 +68,7 @@ class CadastroControllerTest {
 
     @Test
     void criarPreparacao_cargoJaTemPreparacao_retorna409() throws Exception {
-        when(cadastro.criarPreparacao(any(), any())).thenThrow(
+        when(cadastro.criarPreparacao(any(), any(), any())).thenThrow(
                 ErroNegocio.conflito("Este cargo já possui uma preparação."));
 
         mvc.perform(post("/api/preparacoes")
@@ -99,7 +99,8 @@ class CadastroControllerTest {
     void preparacaoPorId_existente_retorna200() throws Exception {
         when(consultas.preparacaoPorId(7L)).thenReturn(new CadastroRespostas.PreparacaoResponse(
                 7L, 3L, "Biólogo", 2L, "Concurso 2026", 1L, "SANEAGO",
-                br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL, java.time.Instant.now()));
+                br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL,
+                br.com.atlantis.backend.cadastro.dominio.CorPreparacao.OCEANO, java.time.Instant.now()));
 
         mvc.perform(get("/api/preparacoes/7"))
                 .andExpect(status().isOk())

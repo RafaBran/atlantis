@@ -22,6 +22,10 @@ export class PainelApi {
     return this.http.post<EditalResumo>(`/api/preparacoes/${preparacaoId}/editais`, corpo);
   }
 
+  apagarEdital(preparacaoId: number, numero: number): Observable<void> {
+    return this.http.delete<void>(`/api/preparacoes/${preparacaoId}/editais/${numero}`);
+  }
+
   urlArquivo(preparacaoId: number, numero: number): string {
     return `/api/preparacoes/${preparacaoId}/editais/${numero}/arquivo`;
   }

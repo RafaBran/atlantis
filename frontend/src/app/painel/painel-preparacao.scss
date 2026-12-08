@@ -1,137 +1,119 @@
-.cabecalho {
-  margin-bottom: 16px;
+.voltar {
+  display: inline-flex;
+  margin-bottom: 8px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
+.cabecalho-preparacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  h1 {
+    font: var(--mat-sys-display-small);
+    letter-spacing: -0.02em;
+  }
 }
 
-h2 {
-  margin: 16px 0 8px;
-  font-size: 1.1rem;
-}
-
-.subtitulo {
-  margin: 4px 0 8px;
+.rotulo-contexto {
+  margin: 0 0 2px;
   color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
 }
 
-.selo {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  background: var(--mat-sys-secondary-container);
-  color: var(--mat-sys-on-secondary-container);
-}
-
+// Faixa de indicadores: números em destaque, rótulo discreto.
 .indicadores {
   display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
-  margin: 16px 0;
-
-  mat-card-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 12px 0;
-  }
+  margin-bottom: 8px;
 }
 
-.numero {
-  font-size: 1.8rem;
-  font-weight: 600;
-}
-
-.cargos {
-  list-style: none;
-  padding: 0;
+.indicador {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: var(--mat-sys-surface-container);
+  .numero {
+    font: var(--mat-sys-headline-large);
+    color: var(--mat-sys-primary);
+    font-variant-numeric: tabular-nums;
   }
 
-  .nome {
-    flex: 1;
+  .rotulo {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-medium);
   }
 }
 
-.vazio {
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.9rem;
-}
-
-.linha {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.campo {
-  flex: 1;
-}
-
-.centro {
-  display: flex;
-  justify-content: center;
-  padding: 32px 0;
-}
-
-.sucesso {
-  color: var(--mat-sys-primary);
-}
-
-.erro {
-  color: var(--mat-sys-error);
-}
-
-.ajuda {
-  margin: 0 0 12px;
-  color: var(--mat-sys-on-surface-variant);
+// Cada bloco da tela é um cartão com título próprio.
+.bloco {
+  margin-top: 8px;
 }
 
 .envio {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--mat-sys-outline);
+  background: var(--mat-sys-surface-container-low);
 }
 
 .versoes {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: var(--mat-sys-surface-container);
-  }
-
   .nome {
-    flex: 1;
-    font-weight: 500;
+    font: var(--mat-sys-title-small);
+    margin-right: auto;
+  }
+}
+
+.arvore-ocorrencias {
+  padding-left: 20px;
+  line-height: 1.8;
+
+  ul {
+    padding-left: 18px;
+  }
+}
+
+.pagina {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  margin-left: 6px;
+}
+
+.cargos {
+  .nome {
+    font: var(--mat-sys-title-small);
+    margin-right: auto;
+  }
+}
+
+.outro-cargo {
+  margin-top: 16px;
+
+  summary {
+    cursor: pointer;
+    color: var(--mat-sys-primary);
+    font: var(--mat-sys-label-large);
   }
 
-  .detalhe {
-    font-size: 0.85rem;
-    color: var(--mat-sys-on-surface-variant);
+  form {
+    margin-top: 12px;
   }
+}
+
+.acoes-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

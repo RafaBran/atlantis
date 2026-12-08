@@ -54,6 +54,7 @@
       @for (v of vinculos(); track v.id) {
         <li>
           <span>{{ v.caminho }}</span>
+          <a mat-stroked-button [routerLink]="['/vinculos', v.id, 'estudo']">Estudar</a>
           <span class="nivel">{{ v.nivel === 'DISCIPLINA' ? 'disciplina' : v.nivel === 'TOPICO' ? 'tópico' : 'subtópico' }}</span>
           <button mat-stroked-button type="button" (click)="desvincular(v)">Remover</button>
         </li>

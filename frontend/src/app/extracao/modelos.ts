@@ -25,6 +25,14 @@ export interface NoItem {
   filhos: NoItem[];
 }
 
+/** Estrutura aprovada da preparação (ocorrências do edital). extracaoId é nulo se não houver aprovação. */
+export interface OcorrenciasPreparacao {
+  extracaoId: number | null;
+  numeroVersaoEdital: number | null;
+  aprovadaEm: string | null;
+  disciplinas: NoItem[];
+}
+
 export interface ExtracaoDetalhe {
   id: number;
   status: StatusExtracao;

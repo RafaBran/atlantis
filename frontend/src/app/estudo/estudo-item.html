@@ -1,0 +1,106 @@
+<div class="cabecalho">
+  <a mat-stroked-button routerLink="/">Voltar às preparações</a>
+</div>
+
+@if (carregando() && !item()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (erro() && !item()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+} @else if (item(); as i) {
+  <h1>{{ i.nome }}</h1>
+  <p class="caminho">{{ i.caminho }}</p>
+
+  <div class="barra">
+    <button mat-flat-button type="button" (click)="alternarEstudado()" [disabled]="ocupado()">
+      {{ i.estudadoEm ? 'Estudado em ' + (i.estudadoEm | date: 'dd/MM/yyyy') + ' (desmarcar)' : 'Marcar como estudado' }}
+    </button>
+  </div>
+
+  @if (mensagem()) { <p class="sucesso" role="status">{{ mensagem() }}</p> }
+  @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+  <div class="barra">
+    <a mat-stroked-button [routerLink]="['/vinculos', i.vinculoId, 'pratica']">Praticar (cartões e questões)</a>
+  </div>
+
+  <h2>Texto do edital</h2>
+  @if (i.textoOriginal) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <p class="texto-original">{{ i.textoOriginal }}</p>
+        @if (i.paginaOriginal) { <p class="pagina">Página {{ i.paginaOriginal }} do edital</p> }
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <p class="vazio">Este item não tem texto de referência do edital (ele não foi vinculado a uma estrutura aprovada).</p>
+  }
+
+  <h2>Suas anotações</h2>
+  <mat-form-field appearance="outline" class="campo-largo">
+    <mat-label>Anotações</mat-label>
+    <textarea matInput [formControl]="nota" rows="6"></textarea>
+  </mat-form-field>
+  <div>
+    <button mat-flat-button type="button" (click)="salvarNota()" [disabled]="ocupado()">Salvar anotações</button>
+  </div>
+
+  <h2>Materiais de estudo</h2>
+  @if (i.materiais.length === 0) {
+    <p class="vazio">Nenhum material ainda.</p>
+  } @else {
+    <ul class="lista">
+      @for (m of i.materiais; track m.id) {
+        <li>
+          <a [href]="m.url" target="_blank" rel="noopener">{{ m.titulo }}</a>
+          @if (m.observacao) { <span class="obs">— {{ m.observacao }}</span> }
+          <button mat-stroked-button type="button" (click)="removerMaterial(m.id)" [disabled]="ocupado()">Remover</button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="novo-material">
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <input matInput [formControl]="materialTitulo" placeholder="Ex.: Aula sobre ciclo do carbono" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="campo-largo">
+      <mat-label>Endereço (https://...)</mat-label>
+      <input matInput [formControl]="materialUrl" placeholder="https://" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Observação (opcional)</mat-label>
+      <input matInput [formControl]="materialObs" />
+    </mat-form-field>
+    <button mat-flat-button type="button" (click)="adicionarMaterial()" [disabled]="ocupado()">Adicionar material</button>
+  </div>
+
+  <h2>Rascunhos gerados por IA</h2>
+  <p class="aviso">
+    Rascunhos são gerados pela IA e <strong>não são conteúdo oficial</strong>. Confira sempre na fonte oficial
+    (lei, norma ou edital). Só entram nas suas anotações se você aceitar.
+  </p>
+  <div>
+    <button mat-stroked-button type="button" (click)="gerarRascunho()" [disabled]="ocupado()">
+      Gerar rascunho com IA
+    </button>
+  </div>
+
+  @for (r of i.rascunhos; track r.id) {
+    <mat-card appearance="outlined" class="rascunho">
+      <mat-card-content>
+        <p class="meta">
+          Gerado por IA ({{ r.modelo }}) em {{ r.geradoEm | date: 'dd/MM/yyyy HH:mm' }}
+          · <strong>{{ r.situacao === 'GERADO' ? 'aguardando decisão' : r.situacao === 'ACEITO' ? 'aceito' : 'descartado' }}</strong>
+        </p>
+        <p class="texto">{{ r.texto }}</p>
+        @if (r.situacao === 'GERADO') {
+          <div class="acoes">
+            <button mat-flat-button type="button" (click)="decidirRascunho(r.id, true)" [disabled]="ocupado()">Aceitar</button>
+            <button mat-stroked-button type="button" (click)="decidirRascunho(r.id, false)" [disabled]="ocupado()">Descartar</button>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+}

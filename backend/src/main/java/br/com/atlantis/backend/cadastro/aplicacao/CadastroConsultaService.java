@@ -128,6 +128,7 @@ public class CadastroConsultaService {
                 concurso.getId(), concurso.getNome(),
                 orgao.getId(), orgao.getNome(),
                 p.getModalidade(),
+                p.getCor(),
                 p.getCriadaEm());
     }
 }

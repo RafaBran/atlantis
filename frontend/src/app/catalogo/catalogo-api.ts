@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { DisciplinaArvore, ItemCatalogo, NivelConteudo, TopicoArvore, VinculoConteudo } from './modelos';
+import { DisciplinaArvore, ItemCatalogo, NivelConteudo, OrigemItem, TopicoArvore, VinculoConteudo } from './modelos';
 
 /** Chamadas HTTP do catálogo e dos vínculos com a preparação. */
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,10 @@ export class CatalogoApi {
 
   listarArvore(): Observable<DisciplinaArvore[]> {
     return this.http.get<DisciplinaArvore[]>(`${this.base}/catalogo`);
+  }
+
+  listarOrigens(): Observable<OrigemItem[]> {
+    return this.http.get<OrigemItem[]>(`${this.base}/catalogo/origens`);
   }
 
   criarDisciplina(nome: string): Observable<DisciplinaArvore> {

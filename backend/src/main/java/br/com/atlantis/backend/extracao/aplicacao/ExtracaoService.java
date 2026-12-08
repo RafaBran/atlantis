@@ -7,19 +7,25 @@ import br.com.atlantis.backend.edital.infraestrutura.EditalVersaoRepository;
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.ExtracaoDetalhe;
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.ExtracaoResumo;
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.NoItem;
+import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.OcorrenciasPreparacao;
 import br.com.atlantis.backend.extracao.dominio.Escopo;
 import br.com.atlantis.backend.extracao.dominio.ExtracaoEdital;
 import br.com.atlantis.backend.extracao.dominio.ItemExtraido;
+import br.com.atlantis.backend.extracao.dominio.OcorrenciaEdital;
 import br.com.atlantis.backend.extracao.dominio.NivelItem;
 import br.com.atlantis.backend.extracao.dominio.StatusExtracao;
+import br.com.atlantis.backend.extracao.dominio.CargoEdital;
+import br.com.atlantis.backend.extracao.infraestrutura.CargoEditalRepository;
 import br.com.atlantis.backend.extracao.infraestrutura.ExtracaoEditalRepository;
 import br.com.atlantis.backend.extracao.infraestrutura.ItemExtraidoRepository;
+import br.com.atlantis.backend.extracao.infraestrutura.OcorrenciaEditalRepository;
 import br.com.atlantis.backend.extracao.infraestrutura.LeitorPdf;
 import br.com.atlantis.backend.ia.dominio.ProvedorIa;
 import br.com.atlantis.backend.ia.dominio.ProvedorIa.RequisicaoFerramenta;
 import br.com.atlantis.backend.ia.dominio.ProvedorIa.RespostaFerramenta;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,21 +120,27 @@ public class ExtracaoService {
     private final PreparacaoRepository preparacoes;
     private final ExtracaoEditalRepository extracoes;
     private final ItemExtraidoRepository itens;
+    private final OcorrenciaEditalRepository ocorrencias;
     private final LeitorPdf leitor;
     private final ProvedorIa provedor;
     private final ObjectMapper mapper;
+    private final CargoEditalRepository cargosEdital;
 
     public ExtracaoService(EditalVersaoRepository editais,
                            PreparacaoRepository preparacoes,
                            ExtracaoEditalRepository extracoes,
                            ItemExtraidoRepository itens,
+                           OcorrenciaEditalRepository ocorrencias,
                            LeitorPdf leitor,
                            ProvedorIa provedor,
-                           ObjectMapper mapper) {
+                           ObjectMapper mapper,
+                           CargoEditalRepository cargosEdital) {
+        this.cargosEdital = cargosEdital;
         this.editais = editais;
         this.preparacoes = preparacoes;
         this.extracoes = extracoes;
         this.itens = itens;
+        this.ocorrencias = ocorrencias;
         this.leitor = leitor;
         this.provedor = provedor;
         this.mapper = mapper;
@@ -155,6 +167,89 @@ public class ExtracaoService {
                 versao, resposta.modelo(), descricaoDoPrompt(paginas.size(), cargoAlvo), resposta.jsonEntrada()));
         gravarItens(extracao, raiz, paginas.size());
         return detalhe(extracao.getId());
+    }
+
+    // ------------------------------------------------------------ cargos do edital
+
+    static final String FERRAMENTA_CARGOS = "registrar_cargos";
+    static final int MAX_CARGOS = 100;
+    static final int TAMANHO_CARGO = 200;
+
+    static final String INSTRUCOES_CARGOS = """
+            Você identifica os cargos (vagas) de um concurso público no texto de um edital.
+            Liste somente os nomes dos cargos que aparecem no edital, sem repetir, escritos como no texto.
+            Não inclua disciplinas, órgãos, bancas nem datas. Responda somente chamando a ferramenta registrar_cargos.
+            """;
+
+    static final String SCHEMA_CARGOS = """
+            {"type":"object","properties":{"cargos":{"type":"array","items":{"type":"string"}}},"required":["cargos"]}
+            """;
+
+    /** Cargos já identificados para a versão, sem chamar a IA. */
+    @Transactional(readOnly = true)
+    public List<String> cargosSalvos(Long editalVersaoId) {
+        if (!editais.existsById(editalVersaoId)) {
+            throw ErroNegocio.naoEncontrado("Versão do edital não encontrada.");
+        }
+        return cargosEdital.findAllByEditalVersaoIdOrderByOrdemAsc(editalVersaoId).stream()
+                .map(CargoEdital::getNome)
+                .toList();
+    }
+
+    /**
+     * Devolve os cargos salvos. Se não houver, ou se {@code novamente} for verdadeiro, lê o edital
+     * com a IA e substitui a lista salva pelo resultado.
+     */
+    @Transactional
+    public List<String> identificarCargos(Long editalVersaoId, boolean novamente) {
+        if (!novamente) {
+            List<String> salvos = cargosSalvos(editalVersaoId);
+            if (!salvos.isEmpty()) {
+                return salvos;
+            }
+        }
+        EditalVersao versao = editais.findById(editalVersaoId)
+                .orElseThrow(() -> ErroNegocio.naoEncontrado("Versão do edital não encontrada."));
+        List<String> nomes = consultarCargosNoEdital(versao);
+        cargosEdital.deleteAllByEditalVersaoId(editalVersaoId);
+        cargosEdital.flush();
+        int ordem = 0;
+        for (String nome : nomes) {
+            cargosEdital.save(new CargoEdital(versao, nome, ordem++));
+        }
+        return nomes;
+    }
+
+    /** Lê o texto do edital e pergunta à IA quais cargos ele menciona. */
+    private List<String> consultarCargosNoEdital(EditalVersao versao) {
+        List<String> paginas = leitor.paginas(versao.getConteudo());
+        if (paginas.stream().allMatch(String::isBlank)) {
+            throw ErroNegocio.invalido("Não encontrei texto neste PDF. Arquivos digitalizados (imagem) "
+                    + "não podem ser lidos automaticamente.");
+        }
+        RespostaFerramenta resposta = provedor.chamarFerramenta(new RequisicaoFerramenta(
+                INSTRUCOES_CARGOS, montarTexto(paginas), FERRAMENTA_CARGOS, "Registra os cargos do edital.",
+                SCHEMA_CARGOS));
+        JsonNode lista;
+        try {
+            lista = mapper.readTree(resposta.jsonEntrada()).path("cargos");
+        } catch (Exception e) {
+            throw ErroNegocio.servicoExterno("A IA devolveu dados em formato inválido. Tente de novo.");
+        }
+        if (!lista.isArray()) {
+            throw ErroNegocio.servicoExterno("A IA não devolveu a lista de cargos. Tente de novo.");
+        }
+        java.util.LinkedHashSet<String> nomes = new java.util.LinkedHashSet<>();
+        for (JsonNode n : lista) {
+            String nome = n.asString("").strip().replaceAll("\\s+", " ");
+            if (!nome.isEmpty() && nome.length() <= TAMANHO_CARGO) {
+                nomes.add(nome);
+            }
+            if (nomes.size() >= MAX_CARGOS) {
+                break;
+            }
+        }
+        return List.copyOf(nomes);
     }
 
     // ------------------------------------------------------------ consultas
@@ -218,6 +313,7 @@ public class ExtracaoService {
             throw ErroNegocio.invalido("Não há itens nesta estrutura para aprovar.");
         }
         e.aprovar(Instant.now());
+        copiarParaOcorrencias(e);
         return detalhe(extracaoId);
     }
 
@@ -227,6 +323,53 @@ public class ExtracaoService {
         exigirProposta(e);
         e.descartar();
         return detalhe(extracaoId);
+    }
+
+    /** Estrutura de referência da preparação: a extração aprovada mais recente. */
+    @Transactional(readOnly = true)
+    public OcorrenciasPreparacao ocorrenciasDaPreparacao(Long preparacaoId) {
+        if (!preparacoes.existsById(preparacaoId)) {
+            throw ErroNegocio.naoEncontrado("Preparação não encontrada.");
+        }
+        var ultima = extracoes.findFirstByEditalVersaoPreparacaoIdAndStatusOrderByAprovadaEmDesc(
+                preparacaoId, StatusExtracao.APROVADA);
+        if (ultima.isEmpty()) {
+            return new OcorrenciasPreparacao(null, null, null, List.of());
+        }
+        ExtracaoEdital e = ultima.get();
+        Map<Long, List<OcorrenciaEdital>> filhosPorPai = new HashMap<>();
+        List<OcorrenciaEdital> raizes = new ArrayList<>();
+        for (OcorrenciaEdital o : ocorrencias.findAllByExtracaoIdOrderByOrdemAsc(e.getId())) {
+            if (o.getPai() == null) {
+                raizes.add(o);
+            } else {
+                filhosPorPai.computeIfAbsent(o.getPai().getId(), k -> new ArrayList<>()).add(o);
+            }
+        }
+        List<NoItem> disciplinas = raizes.stream().map(o -> noOcorrencia(o, filhosPorPai)).toList();
+        return new OcorrenciasPreparacao(e.getId(), e.getEditalVersao().getNumero(),
+                e.getAprovadaEm(), disciplinas);
+    }
+
+    /** Ao aprovar, cada item da extração vira uma ocorrência ligada à preparação (cópia, sem catálogo). */
+    private void copiarParaOcorrencias(ExtracaoEdital e) {
+        var preparacao = e.getEditalVersao().getPreparacao();
+        Map<Long, OcorrenciaEdital> copias = new HashMap<>();
+        for (ItemExtraido item : itens.findAllByExtracaoIdOrderByOrdemAsc(e.getId())) {
+            OcorrenciaEdital pai = item.getPai() == null ? null : copias.get(item.getPai().getId());
+            OcorrenciaEdital copia = ocorrencias.save(new OcorrenciaEdital(
+                    preparacao, e, pai, item.getNivel(), item.getNome(), item.getTextoOriginal(),
+                    item.getPagina(), item.getEscopo(), item.getCargo(), item.getOrdem()));
+            copias.put(item.getId(), copia);
+        }
+    }
+
+    private NoItem noOcorrencia(OcorrenciaEdital o, Map<Long, List<OcorrenciaEdital>> filhosPorPai) {
+        List<NoItem> filhos = filhosPorPai.getOrDefault(o.getId(), List.of()).stream()
+                .map(f -> noOcorrencia(f, filhosPorPai))
+                .toList();
+        return new NoItem(o.getId(), o.getNivel(), o.getNome(), o.getTextoOriginal(),
+                o.getPagina(), o.getEscopo(), o.getCargo(), filhos);
     }
 
     // ------------------------------------------------------------ interpretação da IA

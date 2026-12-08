@@ -22,6 +22,18 @@ export const routes: Routes = [
     loadComponent: () => import('./catalogo/preparacao-conteudos').then((m) => m.PreparacaoConteudos),
   },
   {
+    path: 'preparacoes/:id/comparacao',
+    loadComponent: () => import('./comparacao/comparacao-revisao').then((m) => m.ComparacaoRevisao),
+  },
+  {
+    path: 'vinculos/:id/estudo',
+    loadComponent: () => import('./estudo/estudo-item').then((m) => m.EstudoItemPagina),
+  },
+  {
+    path: 'vinculos/:id/pratica',
+    loadComponent: () => import('./pratica/pratica-item').then((m) => m.PraticaItemPagina),
+  },
+  {
     path: 'extracoes/:id',
     loadComponent: () => import('./extracao/extracao-revisao').then((m) => m.ExtracaoRevisao),
   },

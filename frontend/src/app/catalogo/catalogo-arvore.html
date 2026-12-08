@@ -83,31 +83,59 @@
 } @else if (arvore().length === 0) {
   <p>Nenhuma disciplina cadastrada ainda.</p>
 } @else {
-  <ul class="arvore">
+  <div class="arvore">
     @for (d of arvore(); track d.id) {
-      <li>
-        <strong>{{ d.nome }}</strong>
+      <section class="disciplina">
+        <header class="disciplina-cabecalho">
+          <h3>{{ d.nome }}</h3>
+          <span class="etiquetas">
+            @for (p of etiquetas('DISCIPLINA', d.id); track p.preparacaoId) {
+              <span class="etiqueta" [style.--cor]="hexDaCor(p.cor)">{{ p.rotulo }}</span>
+            }
+          </span>
+          <span class="selo pequeno">{{ d.topicos.length }} {{ d.topicos.length === 1 ? 'tópico' : 'tópicos' }}</span>
+        </header>
+
         @if (d.topicos.length === 0) {
-          <span class="vazio"> (sem tópicos)</span>
-        }
-        <ul>
-          @for (t of d.topicos; track t.id) {
-            <li>
-              {{ t.nome }}
-              @if (t.descricao) {
-                <span class="descricao"> — {{ t.descricao }}</span>
-              }
-              @if (t.subtopicos.length > 0) {
-                <ul>
-                  @for (s of t.subtopicos; track s.id) {
-                    <li>{{ s.nome }}</li>
+          <p class="sem-itens">Sem tópicos cadastrados.</p>
+        } @else {
+          <mat-accordion multi>
+            @for (t of d.topicos; track t.id) {
+              <mat-expansion-panel class="topico">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>{{ t.nome }}</mat-panel-title>
+                  <mat-panel-description>
+                    {{ t.subtopicos.length }} {{ t.subtopicos.length === 1 ? 'subtópico' : 'subtópicos' }}
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+
+                <span class="etiquetas">
+                  @for (p of etiquetas('TOPICO', t.id); track p.preparacaoId) {
+                    <span class="etiqueta" [style.--cor]="hexDaCor(p.cor)">{{ p.rotulo }}</span>
                   }
-                </ul>
-              }
-            </li>
-          }
-        </ul>
-      </li>
+                </span>
+                @if (t.descricao) {
+                  <p class="descricao">{{ t.descricao }}</p>
+                }
+                @if (t.subtopicos.length === 0) {
+                  <p class="sem-itens">Sem subtópicos.</p>
+                } @else {
+                  <ul class="subtopicos">
+                    @for (s of t.subtopicos; track s.id) {
+                      <li>
+                        {{ s.nome }}
+                        @for (p of etiquetas('SUBTOPICO', s.id); track p.preparacaoId) {
+                          <span class="etiqueta" [style.--cor]="hexDaCor(p.cor)">{{ p.rotulo }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </mat-expansion-panel>
+            }
+          </mat-accordion>
+        }
+      </section>
     }
-  </ul>
+  </div>
 }

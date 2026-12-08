@@ -1,0 +1,76 @@
+<h2 mat-dialog-title>Dados da preparação</h2>
+
+<mat-dialog-content>
+  <form id="form-dados" [formGroup]="formDados" (ngSubmit)="salvar()" class="formulario-dados">
+    <div class="campo-linha">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Nome do órgão</mat-label>
+        <input matInput formControlName="orgao" maxlength="200" />
+        <mat-hint>Compartilhado: a mudança vale para todos os concursos deste órgão.</mat-hint>
+        @if (formDados.controls.orgao.hasError('required') && formDados.controls.orgao.touched) {
+          <mat-error>Informe o nome do órgão.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="campo-linha">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Nome do concurso</mat-label>
+        <input matInput formControlName="concurso" maxlength="200" />
+        <mat-hint>Compartilhado: a mudança vale para todos os cargos deste concurso.</mat-hint>
+        @if (formDados.controls.concurso.hasError('required') && formDados.controls.concurso.touched) {
+          <mat-error>Informe o nome do concurso.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="campo-linha">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Nome do cargo</mat-label>
+        <input matInput formControlName="cargo" maxlength="200" />
+        @if (formDados.controls.cargo.hasError('required') && formDados.controls.cargo.touched) {
+          <mat-error>Informe o nome do cargo.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="campo-linha">
+      <span class="rotulo-campo" id="rotulo-modalidade">Modalidade</span>
+      <div class="opcoes" role="group" aria-labelledby="rotulo-modalidade">
+        @for (m of modalidades; track m.valor) {
+          <button type="button" class="opcao" [class.escolhida]="formDados.controls.modalidade.value === m.valor"
+                  [attr.aria-pressed]="formDados.controls.modalidade.value === m.valor"
+                  (click)="formDados.controls.modalidade.setValue(m.valor)">
+            {{ m.rotulo }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="campo-linha">
+      <span class="rotulo-campo" id="rotulo-cor">Cor</span>
+      <div class="opcoes cores" role="group" aria-labelledby="rotulo-cor">
+        @for (c of cores; track c.chave) {
+          <button type="button" class="cor" [class.escolhida]="formDados.controls.cor.value === c.chave"
+                  [style.--cor]="c.hex" [attr.aria-pressed]="formDados.controls.cor.value === c.chave"
+                  [attr.aria-label]="c.rotulo" [attr.title]="c.rotulo"
+                  (click)="formDados.controls.cor.setValue(c.chave)">
+            <span class="ponto" aria-hidden="true"></span>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (erroDados()) {
+      <p class="erro" role="alert">{{ erroDados() }}</p>
+    }
+  
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancelar</button>
+  <button mat-flat-button type="submit" form="form-dados" [disabled]="salvando()">
+    @if (salvando()) { Salvando... } @else { Salvar dados }
+  </button>
+</mat-dialog-actions>

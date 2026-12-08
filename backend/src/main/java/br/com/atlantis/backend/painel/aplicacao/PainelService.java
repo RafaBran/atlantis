@@ -8,6 +8,7 @@ import br.com.atlantis.backend.cadastro.infraestrutura.PreparacaoRepository;
 import br.com.atlantis.backend.catalogo.dominio.NivelConteudo;
 import br.com.atlantis.backend.catalogo.dominio.VinculoConteudo;
 import br.com.atlantis.backend.catalogo.infraestrutura.VinculoConteudoRepository;
+import br.com.atlantis.backend.edital.infraestrutura.EditalVersaoRepository;
 import br.com.atlantis.backend.compartilhado.erro.ErroNegocio;
 import br.com.atlantis.backend.painel.aplicacao.PainelRespostas.CargoPainel;
 import br.com.atlantis.backend.painel.aplicacao.PainelRespostas.ContagemConteudos;
@@ -33,13 +34,16 @@ public class PainelService {
     private final PreparacaoRepository preparacoes;
     private final CargoRepository cargos;
     private final VinculoConteudoRepository vinculos;
+    private final EditalVersaoRepository editais;
 
     public PainelService(PreparacaoRepository preparacoes,
                          CargoRepository cargos,
-                         VinculoConteudoRepository vinculos) {
+                         VinculoConteudoRepository vinculos,
+                         EditalVersaoRepository editais) {
         this.preparacoes = preparacoes;
         this.cargos = cargos;
         this.vinculos = vinculos;
+        this.editais = editais;
     }
 
     public PainelResposta montar(Long preparacaoId) {
@@ -55,13 +59,14 @@ public class PainelService {
                 concurso.getId(), concurso.getNome(),
                 concurso.getOrgao().getId(), concurso.getOrgao().getNome(),
                 p.getModalidade(),
+                p.getCor(),
                 p.getCriadaEm());
 
         ContagemConteudos conteudos = contar(vinculos.findAllByPreparacaoIdOrderByIdAsc(preparacaoId));
 
         return new PainelResposta(
                 resumo,
-                situacao(p.getModalidade()),
+                situacao(p.getModalidade(), editais.existsByPreparacaoId(preparacaoId)),
                 conteudos,
                 cargosDoConcurso(concurso.getId(), cargoAtual.getId()),
                 proximasAcoes(conteudos));
@@ -93,9 +98,12 @@ public class PainelService {
         return new ContagemConteudos(d, t, s, lista.size());
     }
 
-    static String situacao(Modalidade modalidade) {
+    /** Situação exibida no painel: a modalidade mais se há edital anexado (a migração é uma etapa própria). */
+    static String situacao(Modalidade modalidade, boolean temEdital) {
         return switch (modalidade) {
-            case PRE_EDITAL -> "Pré-edital (edital ainda não anexado)";
+            case PRE_EDITAL -> temEdital
+                    ? "Pré-edital (edital anexado)"
+                    : "Pré-edital (edital ainda não anexado)";
             case POS_EDITAL -> "Pós-edital";
         };
     }

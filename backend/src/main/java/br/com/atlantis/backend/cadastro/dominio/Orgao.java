@@ -21,6 +21,11 @@ public class Orgao {
     protected Orgao() {
     }
 
+    /** Troca o nome. Afeta todos os concursos e preparações deste órgão. */
+    public void renomear(String nome) {
+        this.nome = nome;
+    }
+
     public Orgao(String nome) {
         this.nome = nome;
     }

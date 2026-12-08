@@ -5,6 +5,7 @@ import br.com.atlantis.backend.cadastro.dominio.Cargo;
 import br.com.atlantis.backend.cadastro.dominio.Concurso;
 import br.com.atlantis.backend.cadastro.dominio.Modalidade;
 import br.com.atlantis.backend.cadastro.dominio.Orgao;
+import br.com.atlantis.backend.cadastro.dominio.CorPreparacao;
 import br.com.atlantis.backend.cadastro.dominio.Preparacao;
 import br.com.atlantis.backend.cadastro.infraestrutura.BancaRepository;
 import br.com.atlantis.backend.cadastro.infraestrutura.CargoRepository;
@@ -100,6 +101,11 @@ public class CadastroService {
      */
     @Transactional
     public Preparacao criarPreparacao(Long cargoId, Modalidade modalidade) {
+        return criarPreparacao(cargoId, modalidade, null);
+    }
+
+    /** Sem cor informada, usa a menos usada entre as preparações, para que fiquem distintas. */
+    public Preparacao criarPreparacao(Long cargoId, Modalidade modalidade, CorPreparacao cor) {
         if (modalidade == null) {
             throw ErroNegocio.invalido("A modalidade é obrigatória (PRE_EDITAL ou POS_EDITAL).");
         }
@@ -108,8 +114,39 @@ public class CadastroService {
         if (preparacoes.existsByCargoId(cargo.getId())) {
             throw ErroNegocio.conflito("Este cargo já possui uma preparação.");
         }
-        return gravar(() -> preparacoes.save(new Preparacao(cargo, modalidade)),
+        CorPreparacao escolhida = cor != null ? cor : corMenosUsada();
+        return gravar(() -> preparacoes.save(new Preparacao(cargo, modalidade, escolhida)),
                 "Este cargo já possui uma preparação.");
+    }
+
+    /**
+     * Edita a preparação: modalidade, cor e nome do cargo. Campos nulos mantêm o valor atual.
+     * O cargo pertence a esta preparação, então renomeá-lo não afeta outras preparações.
+     */
+    @Transactional
+    public Preparacao atualizarPreparacao(Long preparacaoId, Modalidade modalidade, CorPreparacao cor,
+                                          String nomeCargo) {
+        Preparacao preparacao = preparacoes.findById(preparacaoId)
+                .orElseThrow(() -> ErroNegocio.naoEncontrado("Preparação não encontrada."));
+        Modalidade novaModalidade = modalidade != null ? modalidade : preparacao.getModalidade();
+        CorPreparacao novaCor = cor != null ? cor : preparacao.getCor();
+        preparacao.alterarDados(novaModalidade, novaCor);
+        if (nomeCargo != null) {
+            String n = normalizarNome(nomeCargo, "cargo");
+            Cargo cargo = preparacao.getCargo();
+            cargo.renomear(n);
+            gravar(() -> cargos.saveAndFlush(cargo), "Já existe um cargo com este nome neste concurso.");
+        }
+        return preparacao;
+    }
+
+    private CorPreparacao corMenosUsada() {
+        java.util.Map<CorPreparacao, Long> uso = preparacoes.findAll().stream()
+                .collect(java.util.stream.Collectors.groupingBy(Preparacao::getCor,
+                        java.util.stream.Collectors.counting()));
+        return java.util.Arrays.stream(CorPreparacao.values())
+                .min(java.util.Comparator.comparingLong(c -> uso.getOrDefault(c, 0L)))
+                .orElse(CorPreparacao.OCEANO);
     }
 
     // ---------------------------------------------------------------- auxiliares
@@ -139,6 +176,19 @@ public class CadastroService {
         }
     }
 
+    /** Renomeia o órgão. O nome é único em todo o sistema; a checagem evita o erro de banco na maioria dos casos. */
+    @Transactional
+    public Orgao atualizarOrgao(Long orgaoId, String nome) {
+        Orgao orgao = buscarOrgao(orgaoId);
+        String n = normalizarNome(nome, "órgão");
+        if (!n.equals(orgao.getNome()) && orgaos.existsByNome(n)) {
+            throw ErroNegocio.conflito("Já existe um órgão com este nome.");
+        }
+        orgao.renomear(n);
+        gravar(() -> orgaos.saveAndFlush(orgao), "Já existe um órgão com este nome.");
+        return orgao;
+    }
+
     private Orgao buscarOrgao(Long id) {
         return orgaos.findById(id)
                 .orElseThrow(() -> ErroNegocio.naoEncontrado("Órgão não encontrado."));
@@ -147,6 +197,16 @@ public class CadastroService {
     private Banca buscarBanca(Long id) {
         return bancas.findById(id)
                 .orElseThrow(() -> ErroNegocio.naoEncontrado("Banca não encontrada."));
+    }
+
+    /** Renomeia o concurso. O nome é único por órgão; o banco garante e o erro vira conflito. */
+    @Transactional
+    public Concurso atualizarConcurso(Long concursoId, String nome) {
+        Concurso concurso = buscarConcurso(concursoId);
+        String n = normalizarNome(nome, "concurso");
+        concurso.renomear(n);
+        gravar(() -> concursos.saveAndFlush(concurso), "Este órgão já tem um concurso com este nome.");
+        return concurso;
     }
 
     private Concurso buscarConcurso(Long id) {

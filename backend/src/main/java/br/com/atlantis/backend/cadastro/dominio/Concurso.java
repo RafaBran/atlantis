@@ -49,6 +49,11 @@ public class Concurso {
         return id;
     }
 
+    /** Troca o nome. Afeta todas as preparações dos cargos deste concurso. */
+    public void renomear(String nome) {
+        this.nome = nome;
+    }
+
     public Orgao getOrgao() {
         return orgao;
     }

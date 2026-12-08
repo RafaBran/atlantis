@@ -1,0 +1,145 @@
+<div class="cabecalho">
+  <a mat-stroked-button [routerLink]="['/vinculos', vinculoId, 'estudo']">Voltar ao estudo</a>
+</div>
+
+@if (carregando() && !item()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (erro() && !item()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+} @else if (item(); as i) {
+  <h1>Praticar: {{ i.nome }}</h1>
+  <p class="caminho">{{ i.caminho }}</p>
+
+  @if (mensagem()) { <p class="sucesso" role="status">{{ mensagem() }}</p> }
+  @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+  <h2>Cartões de estudo</h2>
+  <div class="grade">
+    @for (f of flashcardsAceitos(); track f.id) {
+      <mat-card appearance="outlined" class="cartao">
+        <mat-card-content>
+          <p class="frente">{{ f.frente }}</p>
+          <p class="verso">{{ f.verso }}</p>
+          <p class="origem">{{ f.origem === 'IA' ? 'Sugerido pela IA e aceito' : 'Criado por você' }}</p>
+        </mat-card-content>
+      </mat-card>
+    } @empty {
+      <p class="vazio">Nenhum cartão aceito ainda.</p>
+    }
+  </div>
+
+  @if (flashcardsSugeridos().length > 0) {
+    <h3>Sugestões da IA para revisar</h3>
+    @for (f of flashcardsSugeridos(); track f.id) {
+      <mat-card appearance="outlined" class="cartao sugerido">
+        <mat-card-content>
+          <p class="frente">{{ f.frente }}</p>
+          <p class="verso">{{ f.verso }}</p>
+          <p class="origem">Sugerido pela IA (não oficial)</p>
+          <div class="acoes">
+            <button mat-flat-button type="button" (click)="decidirFlashcard(f.id, true)" [disabled]="ocupado()">Aceitar</button>
+            <button mat-stroked-button type="button" (click)="decidirFlashcard(f.id, false)" [disabled]="ocupado()">Descartar</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+
+  <div class="acoes">
+    <button mat-stroked-button type="button" (click)="gerarFlashcards()" [disabled]="ocupado()">Sugerir cartões com IA</button>
+  </div>
+  <div class="novo">
+    <mat-form-field appearance="outline">
+      <mat-label>Frente (pergunta)</mat-label>
+      <input matInput [formControl]="frente" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="campo-largo">
+      <mat-label>Verso (resposta)</mat-label>
+      <input matInput [formControl]="verso" />
+    </mat-form-field>
+    <button mat-flat-button type="button" (click)="criarFlashcard()" [disabled]="ocupado()">Criar cartão</button>
+  </div>
+
+  <h2>Questões</h2>
+  @for (q of questoesAceitas(); track q.id) {
+    <mat-card appearance="outlined" class="questao">
+      <mat-card-content>
+        <p class="enunciado">{{ q.enunciado }}</p>
+        <p class="origem">
+          {{ q.origem === 'IA' ? 'Sugerida pela IA e aceita' : 'Criada por você' }} ·
+          acertos {{ q.acertos }} de {{ q.tentativas }}
+        </p>
+        <div class="alternativas">
+          @for (a of q.alternativas; track a.letra) {
+            <button mat-stroked-button type="button" (click)="responder(q, a.letra)"
+                    [disabled]="ocupado() || !!resultadoDe(q.id)">
+              {{ a.letra }}) {{ a.texto }}
+            </button>
+          }
+        </div>
+        @if (resultadoDe(q.id); as r) {
+          <p [class.sucesso]="r.acertou" [class.erro]="!r.acertou" role="status">
+            {{ r.acertou ? 'Acertou!' : 'Errou. A alternativa correta é ' + r.letraCorreta + '.' }}
+          </p>
+        }
+      </mat-card-content>
+    </mat-card>
+  } @empty {
+    <p class="vazio">Nenhuma questão aceita ainda.</p>
+  }
+
+  @if (questoesSugeridas().length > 0) {
+    <h3>Questões sugeridas pela IA para revisar</h3>
+    <p class="aviso">Revise o gabarito na fonte oficial antes de aceitar.</p>
+    @for (q of questoesSugeridas(); track q.id) {
+      <mat-card appearance="outlined" class="questao sugerido">
+        <mat-card-content>
+          <p class="enunciado">{{ q.enunciado }}</p>
+          <ul>
+            @for (a of q.alternativas; track a.letra) {
+              <li [class.correta]="a.correta">{{ a.letra }}) {{ a.texto }} @if (a.correta) { <strong>(gabarito)</strong> }</li>
+            }
+          </ul>
+          <div class="acoes">
+            <button mat-flat-button type="button" (click)="decidirQuestao(q.id, true)" [disabled]="ocupado()">Aceitar</button>
+            <button mat-stroked-button type="button" (click)="decidirQuestao(q.id, false)" [disabled]="ocupado()">Descartar</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+
+  <div class="acoes">
+    <button mat-stroked-button type="button" (click)="gerarQuestoes()" [disabled]="ocupado()">Sugerir questões com IA</button>
+  </div>
+
+  <h3>Criar questão</h3>
+  <div class="novo">
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo</mat-label>
+      <mat-select [formControl]="tipo">
+        <mat-option value="MULTIPLA_ESCOLHA">Múltipla escolha (A a E)</mat-option>
+        <mat-option value="CERTO_ERRADO">Certo ou errado</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="campo-largo">
+      <mat-label>Enunciado</mat-label>
+      <textarea matInput [formControl]="enunciado" rows="3"></textarea>
+    </mat-form-field>
+    @for (letra of alternativasDoTipo(); track letra) {
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>Alternativa {{ letra }}</mat-label>
+        <input matInput [formControl]="textoPor[letra]" />
+      </mat-form-field>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>Correta</mat-label>
+      <mat-select [formControl]="correta">
+        @for (letra of alternativasDoTipo(); track letra) {
+          <mat-option [value]="letra">{{ letra }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <button mat-flat-button type="button" (click)="criarQuestao()" [disabled]="ocupado()">Criar questão</button>
+  </div>
+}

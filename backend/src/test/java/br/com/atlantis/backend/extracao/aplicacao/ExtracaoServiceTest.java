@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ExtracaoServiceTest {
 
     private final ExtracaoService service = new ExtracaoService(
-            null, null, null, null, null, null, new ObjectMapper());
+            null, null, null, null, null, null, null, new ObjectMapper(), null);
 
     @Test
     void interpretar_jsonValido_devolveDisciplinasComHierarquia() {

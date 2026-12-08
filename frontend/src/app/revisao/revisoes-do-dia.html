@@ -1,0 +1,22 @@
+@if (itens().length > 0) {
+  <section class="revisoes" aria-labelledby="titulo-revisoes">
+    <h2 id="titulo-revisoes">Revisões de hoje <span class="contagem">{{ itens().length }}</span></h2>
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+    <ul class="lista">
+      @for (item of itens(); track item.vinculoId) {
+        <li [class.atrasada]="item.atrasada">
+          <div class="texto">
+            <a [routerLink]="['/vinculos', item.vinculoId, 'estudo']">{{ item.nome }}</a>
+            <span class="caminho">{{ item.cargo }} · {{ item.caminho }}</span>
+            @if (item.atrasada) { <span class="selo">atrasada</span> }
+          </div>
+          <div class="acoes" aria-label="Como foi a revisão">
+            <button mat-stroked-button type="button" (click)="registrar(item, 'FACIL')" [disabled]="ocupado()">Fácil</button>
+            <button mat-stroked-button type="button" (click)="registrar(item, 'MEDIO')" [disabled]="ocupado()">Médio</button>
+            <button mat-stroked-button type="button" (click)="registrar(item, 'DIFICIL')" [disabled]="ocupado()">Difícil</button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

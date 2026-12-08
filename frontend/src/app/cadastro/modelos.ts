@@ -1,3 +1,4 @@
+import type { CorPreparacao } from './cores';
 // Contratos da API do cadastro. Espelham os DTOs do backend
 // (cadastro/aplicacao/CadastroRespostas e cadastro/api/CadastroDtos).
 
@@ -33,5 +34,6 @@ export interface PreparacaoResposta {
   orgaoId: number;
   orgao: string;
   modalidade: Modalidade;
+  cor: CorPreparacao;
   criadaEm: string;
 }

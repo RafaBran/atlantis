@@ -1,0 +1,92 @@
+<div class="cabecalho">
+  <a mat-stroked-button [routerLink]="['/preparacoes', preparacaoId]">Voltar ao painel</a>
+</div>
+
+<h1>Comparar com o catálogo</h1>
+<p class="ajuda">
+  O sistema sugere itens do catálogo com o mesmo nome. Nada é vinculado sem a sua decisão:
+  reaproveite um item existente, crie um novo ou ignore. Resolva os itens de cima antes dos de baixo.
+</p>
+
+@if (carregando()) {
+  <div class="centro"><mat-spinner diameter="40" aria-label="Carregando"></mat-spinner></div>
+} @else if (erro() && !dados()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+} @else if (dados(); as d) {
+  @if (!d.extracaoId) {
+    <p class="vazio">Nenhuma estrutura aprovada para comparar. Aprove uma extração do edital primeiro.</p>
+  } @else {
+    <p class="resumo">
+      Versão {{ d.numeroVersaoEdital }} do edital ·
+      <strong>{{ pendentes() }}</strong> pendente(s) ·
+      <strong>{{ resolvidos() }}</strong> vinculado(s) ·
+      <strong>{{ ignorados() }}</strong> ignorado(s)
+    </p>
+
+    @if (d.resumo; as r) {
+      <h2>Seu plano de estudos e o edital</h2>
+      <div class="plano">
+        <div class="grupo ok">
+          <strong>Confirmados pelo edital ({{ r.confirmados.length }})</strong>
+          @for (p of r.confirmados; track p.vinculoId) { <div class="linha-plano">{{ p.caminho }}</div> }
+        </div>
+        <div class="grupo atencao">
+          <strong>Para conferir ({{ r.conferir.length }})</strong>
+          <p class="status">Mesmo nome no edital, mas sem decisão de correspondência ainda.</p>
+          @for (p of r.conferir; track p.vinculoId) { <div class="linha-plano">{{ p.caminho }}</div> }
+        </div>
+        <div class="grupo erro-leve">
+          <strong>Não consta no edital aprovado ({{ r.naoConstam.length }})</strong>
+          @for (p of r.naoConstam; track p.vinculoId) { <div class="linha-plano">{{ p.caminho }}</div> }
+        </div>
+      </div>
+    }
+
+    @if (mensagem()) { <p class="sucesso" role="status">{{ mensagem() }}</p> }
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+    <ul class="lista">
+      @for (item of d.itens; track item.id) {
+        <li class="item" [class.resolvido]="item.situacao === 'RESOLVIDA'" [class.ignorado]="item.situacao === 'IGNORADA'">
+          <div class="topo">
+            <span class="rotulo">{{ rotuloNivel(item.nivel) }}</span>
+            <strong class="nome">{{ item.nome }}</strong>
+            @if (item.pagina) { <span class="pagina">p. {{ item.pagina }}</span> }
+            @if (item.escopo === 'ESPECIFICO') { <span class="selo">Específica: {{ item.cargo }}</span> }
+          </div>
+          <div class="caminho">{{ item.caminho }}</div>
+
+          @if (item.situacao === 'RESOLVIDA') {
+            <p class="status ok">Vinculado ao catálogo.</p>
+          } @else if (item.situacao === 'IGNORADA') {
+            <p class="status">Ignorado nesta preparação.</p>
+          } @else if (!item.podeResolver) {
+            <p class="status aviso">Resolva primeiro o item acima para decidir este.</p>
+          } @else {
+            @if (item.candidatos.length > 0) {
+              <p class="status">Sugestão (mesmo nome no catálogo):</p>
+              <div class="candidatos">
+                @for (c of item.candidatos; track c.id) {
+                  <button mat-stroked-button type="button" [disabled]="ocupado()"
+                          (click)="decidir(item, 'USAR_EXISTENTE', c.id)">
+                    Usar: {{ c.caminho }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <p class="status">Nenhum item com este nome no catálogo.</p>
+            }
+            <div class="acoes">
+              <button mat-flat-button type="button" [disabled]="ocupado()" (click)="decidir(item, 'CRIAR_NOVO')">
+                Criar novo no catálogo
+              </button>
+              <button mat-stroked-button type="button" [disabled]="ocupado()" (click)="decidir(item, 'IGNORAR')">
+                Ignorar
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+}

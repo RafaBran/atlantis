@@ -7,12 +7,16 @@ import br.com.atlantis.backend.cadastro.api.CadastroDtos.ConcursoRequest;
 import br.com.atlantis.backend.cadastro.aplicacao.CadastroRespostas.ConcursoResponse;
 import br.com.atlantis.backend.cadastro.api.CadastroDtos.NomeRequest;
 import br.com.atlantis.backend.cadastro.aplicacao.CadastroRespostas.NomeResponse;
+import br.com.atlantis.backend.cadastro.api.CadastroDtos.ConcursoAtualizacaoRequest;
+import br.com.atlantis.backend.cadastro.api.CadastroDtos.PreparacaoAtualizacaoRequest;
 import br.com.atlantis.backend.cadastro.api.CadastroDtos.PreparacaoRequest;
 import br.com.atlantis.backend.cadastro.aplicacao.CadastroRespostas.PreparacaoResponse;
 import br.com.atlantis.backend.compartilhado.erro.ErroNegocio;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +45,12 @@ public class CadastroController {
         return consultas.listarOrgaos();
     }
 
+    @PatchMapping("/orgaos/{orgaoId}")
+    public NomeResponse atualizarOrgao(@PathVariable Long orgaoId, @RequestBody NomeRequest request) {
+        var orgao = cadastro.atualizarOrgao(orgaoId, request == null ? null : request.nome());
+        return new NomeResponse(orgao.getId(), orgao.getNome());
+    }
+
     @PostMapping("/orgaos")
     public ResponseEntity<NomeResponse> criarOrgao(@RequestBody NomeRequest request) {
         var orgao = cadastro.criarOrgao(request == null ? null : request.nome());
@@ -67,6 +77,16 @@ public class CadastroController {
     @GetMapping("/concursos")
     public List<ConcursoResponse> listarConcursos(@RequestParam(required = false) Long orgaoId) {
         return consultas.listarConcursos(orgaoId);
+    }
+
+    @PatchMapping("/concursos/{concursoId}")
+    public ConcursoResponse atualizarConcurso(@PathVariable Long concursoId,
+                                              @RequestBody ConcursoAtualizacaoRequest request) {
+        if (request == null) {
+            throw ErroNegocio.invalido("Corpo da requisição obrigatório.");
+        }
+        cadastro.atualizarConcurso(concursoId, request.nome());
+        return consultas.concursoPorId(concursoId);
     }
 
     @PostMapping("/concursos")
@@ -111,8 +131,18 @@ public class CadastroController {
         if (request == null) {
             throw ErroNegocio.invalido("Corpo da requisição obrigatório.");
         }
-        var preparacao = cadastro.criarPreparacao(request.cargoId(), request.modalidade());
+        var preparacao = cadastro.criarPreparacao(request.cargoId(), request.modalidade(), request.cor());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(consultas.preparacaoPorId(preparacao.getId()));
+    }
+
+    @PatchMapping("/preparacoes/{id}")
+    public PreparacaoResponse atualizarPreparacao(@PathVariable Long id,
+                                                  @RequestBody PreparacaoAtualizacaoRequest request) {
+        if (request == null) {
+            throw ErroNegocio.invalido("Corpo da requisição obrigatório.");
+        }
+        cadastro.atualizarPreparacao(id, request.modalidade(), request.cor(), request.cargo());
+        return consultas.preparacaoPorId(id);
     }
 }

@@ -1,38 +1,50 @@
-<div class="cabecalho">
-  <h1>Preparações</h1>
-  <a mat-flat-button routerLink="/nova">Nova preparação</a>
-</div>
+<app-revisoes-do-dia />
+
+<section class="boas-vindas">
+  <div>
+    <h1>Suas preparações</h1>
+    <p class="subtitulo">Cada preparação reúne o edital, o conteúdo que você estuda e o seu ritmo de revisão.</p>
+  </div>
+  <a mat-flat-button routerLink="/nova">
+    <span class="material-symbols-outlined" aria-hidden="true">add</span>Nova preparação
+  </a>
+</section>
 
 @if (carregando()) {
   <div class="centro">
     <mat-spinner diameter="40" aria-label="Carregando"></mat-spinner>
   </div>
 } @else if (erro()) {
-  <div class="aviso erro" role="alert">
+  <div class="erro" role="alert">
     <p>{{ erro() }}</p>
     <button mat-stroked-button (click)="carregar()">Tentar novamente</button>
   </div>
 } @else if (preparacoes().length === 0) {
-  <div class="aviso">
-    <p>Você ainda não tem nenhuma preparação.</p>
-    <a mat-flat-button routerLink="/nova">Criar a primeira</a>
+  <div class="estado-inicial">
+    <span class="material-symbols-outlined icone-grande" aria-hidden="true">explore</span>
+    <h2>Comece pelo seu primeiro concurso</h2>
+    <p class="subtitulo">Informe o órgão, o concurso e o cargo. Depois, anexe o edital quando ele for publicado.</p>
+    <a mat-flat-button routerLink="/nova">Criar a primeira preparação</a>
   </div>
 } @else {
   <div class="grade">
     @for (p of preparacoes(); track p.id) {
-      <mat-card appearance="outlined" class="cartao">
-        <mat-card-header>
-          <mat-card-title>{{ p.cargo }}</mat-card-title>
-          <mat-card-subtitle>{{ p.concurso }} · {{ p.orgao }}</mat-card-subtitle>
-        </mat-card-header>
-
+      <mat-card appearance="outlined" class="cartao cartao-interativo" [style.--cor]="hexDaCor(p.cor)"
+                  role="link" tabindex="0" (click)="abrir(p.id)" (keydown.enter)="abrir(p.id)">
         <mat-card-content>
-          <span class="selo">{{ rotuloModalidade(p.modalidade) }}</span>
+          <div class="topo-cartao">
+            <span class="selo">{{ rotuloModalidade(p.modalidade) }}</span>
+            <span class="indicador-cor" [attr.title]="'Cor: ' + nomeDaCor(p.cor)">
+              <span class="ponto" aria-hidden="true"></span>
+            </span>
+            <span class="data">{{ p.criadaEm | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <h3 class="cargo">{{ p.cargo }}</h3>
+          <p class="subtitulo">{{ p.concurso }} · {{ p.orgao }}</p>
           <p class="proxima">
-            <strong>Próxima etapa:</strong> cadastrar o conteúdo de estudo.
+            <span class="material-symbols-outlined" aria-hidden="true">flag</span>
+            Próxima etapa: cadastrar o conteúdo de estudo.
           </p>
-          <p class="data">Criada em {{ p.criadaEm | date: 'dd/MM/yyyy' }}</p>
-          <a mat-stroked-button [routerLink]="['/preparacoes', p.id]">Abrir</a>
         </mat-card-content>
       </mat-card>
     }

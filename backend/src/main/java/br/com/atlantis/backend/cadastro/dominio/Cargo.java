@@ -33,6 +33,11 @@ public class Cargo {
         this.nome = nome;
     }
 
+    /** Troca o nome. A unicidade por concurso é garantida pelo banco e tratada no serviço. */
+    public void renomear(String nome) {
+        this.nome = nome;
+    }
+
     public Long getId() {
         return id;
     }

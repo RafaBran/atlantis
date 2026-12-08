@@ -23,5 +23,12 @@ public interface EditalVersaoRepository extends JpaRepository<EditalVersao, Long
 
     Optional<EditalVersao> findTopByPreparacaoIdOrderByNumeroDesc(Long preparacaoId);
 
+    boolean existsByPreparacaoId(Long preparacaoId);
+
     Optional<EditalVersao> findByPreparacaoIdAndNumero(Long preparacaoId, Integer numero);
+
+    /** Quantas extrações aprovadas a versão tem. Aprovadas alimentam o conteúdo e não podem ser apagadas. */
+    @Query(value = "select count(*) from extracao_edital where edital_versao_id = :versaoId and status = 'APROVADA'",
+            nativeQuery = true)
+    Number contarExtracoesAprovadas(@Param("versaoId") Long versaoId);
 }

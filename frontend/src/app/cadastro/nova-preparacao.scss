@@ -1,33 +1,76 @@
-.cabecalho h1 {
-  margin: 0 0 8px;
-  font-size: 1.75rem;
-}
-
-.intro {
-  margin: 0 0 24px;
-  max-width: 560px;
-  color: var(--mat-sys-on-surface-variant);
-}
-
 .formulario {
   display: flex;
   flex-direction: column;
   gap: 4px;
   max-width: 480px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--mat-sys-surface-container-lowest);
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  .acoes {
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
 }
 
 .modalidade {
-  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  margin: 4px 0 8px;
 }
 
-.erro {
-  color: var(--mat-sys-error);
-}
-
-.acoes {
+.escolha-cor {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.rotulo-campo {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.cores {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 10px;
+}
+
+.cor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+
+  .ponto {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--cor);
+  }
+
+  &.escolhida {
+    border-color: var(--mat-sys-on-surface);
+  }
+
+  &.automatica {
+    width: auto;
+    padding: 0 14px;
+    border: 1px solid var(--mat-sys-outline);
+    font: var(--mat-sys-label-large);
+    color: var(--mat-sys-on-surface);
+
+    &.escolhida {
+      border-color: var(--mat-sys-primary);
+      background: var(--mat-sys-primary-container);
+    }
+  }
 }

@@ -68,6 +68,20 @@ public class EditalService {
                 .orElseThrow(() -> ErroNegocio.naoEncontrado("Versão do edital não encontrada."));
     }
 
+    /**
+     * Apaga uma versão do edital. Não é permitido apagar versão com estrutura aprovada: ela
+     * alimenta as ocorrências, a comparação e o estudo. Extrações ainda não aprovadas são apagadas junto.
+     */
+    @Transactional
+    public void apagarVersao(Long preparacaoId, int numero) {
+        EditalVersao versao = versao(preparacaoId, numero);
+        if (editais.contarExtracoesAprovadas(versao.getId()).longValue() > 0) {
+            throw ErroNegocio.conflito("Esta versão tem estrutura aprovada, que alimenta o conteúdo "
+                    + "da preparação. Ela não pode ser apagada.");
+        }
+        editais.delete(versao);
+    }
+
     // ---------------------------------------------------------------- auxiliares
 
     private Preparacao buscarPreparacao(Long id) {

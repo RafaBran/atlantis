@@ -7,24 +7,27 @@
 } @else if (erro()) {
   <p class="erro" role="alert">{{ erro() }}</p>
 } @else if (painel(); as p) {
-  <h1>{{ p.preparacao.cargo }}</h1>
-  <p class="subtitulo">{{ p.preparacao.concurso }} · {{ p.preparacao.orgao }}</p>
-  <span class="selo">{{ p.situacao }}</span>
+  <header class="cabecalho-preparacao">
+    <div>
+      <p class="rotulo-contexto">{{ p.preparacao.concurso }} · {{ p.preparacao.orgao }}</p>
+      <h1>{{ p.preparacao.cargo }}</h1>
+    </div>
+    <div class="acoes-cabecalho">
+      <span class="selo">{{ p.situacao }}</span>
+      <button mat-stroked-button type="button" (click)="editarDados()">
+        <span class="material-symbols-outlined" aria-hidden="true">edit</span>Editar dados
+      </button>
+    </div>
+  </header>
 
   @if (mensagem()) {
     <p class="sucesso" role="status">{{ mensagem() }}</p>
   }
 
   <div class="indicadores">
-    <mat-card appearance="outlined"><mat-card-content>
-      <span class="numero">{{ p.conteudos.disciplinas }}</span><span>disciplinas</span>
-    </mat-card-content></mat-card>
-    <mat-card appearance="outlined"><mat-card-content>
-      <span class="numero">{{ p.conteudos.topicos }}</span><span>tópicos</span>
-    </mat-card-content></mat-card>
-    <mat-card appearance="outlined"><mat-card-content>
-      <span class="numero">{{ p.conteudos.subtopicos }}</span><span>subtópicos</span>
-    </mat-card-content></mat-card>
+    <div class="indicador"><span class="numero">{{ p.conteudos.disciplinas }}</span><span class="rotulo">disciplinas</span></div>
+    <div class="indicador"><span class="numero">{{ p.conteudos.topicos }}</span><span class="rotulo">tópicos</span></div>
+    <div class="indicador"><span class="numero">{{ p.conteudos.subtopicos }}</span><span class="rotulo">subtópicos</span></div>
   </div>
 
   <mat-card appearance="outlined">
@@ -38,6 +41,7 @@
       <a mat-flat-button [routerLink]="['/preparacoes', p.preparacao.id, 'conteudos']">
         Gerenciar conteúdos
       </a>
+      <a mat-stroked-button [routerLink]="['/preparacoes', p.preparacao.id, 'comparacao']">Comparar com o catálogo</a>
     </mat-card-content>
   </mat-card>
 
@@ -73,6 +77,9 @@
                       [disabled]="extraindo() !== null">
                 @if (extraindo() === e.id) { Analisando... } @else { Extrair estrutura }
               </button>
+              <button mat-stroked-button type="button" (click)="apagarEdital(e)" [disabled]="extraindo() !== null">
+                Apagar
+              </button>
             </li>
           }
         </ul>
@@ -99,6 +106,49 @@
     </ul>
   }
 
+  @if (ocorrencias(); as o) {
+    @if (o.extracaoId) {
+      <mat-accordion>
+        <mat-expansion-panel class="conteudo-aprovado">
+          <mat-expansion-panel-header>
+            <mat-panel-title>Conteúdo do edital aprovado</mat-panel-title>
+            <mat-panel-description>{{ o.disciplinas.length }} disciplinas · versão {{ o.numeroVersaoEdital }}</mat-panel-description>
+          </mat-expansion-panel-header>
+          <p class="ajuda">
+            Versão {{ o.numeroVersaoEdital }} do edital, aprovada em {{ o.aprovadaEm | date: 'dd/MM/yyyy' }}.
+          </p>
+          <ul class="arvore-ocorrencias">
+            @for (d of o.disciplinas; track d.id) {
+              <li>
+                <strong>{{ d.nome }}</strong>
+                @if (d.escopo === 'ESPECIFICO') { <span class="selo pequeno">Específica: {{ d.cargo }}</span> }
+                @if (d.pagina) { <span class="pagina">p. {{ d.pagina }}</span> }
+                <ul>
+                  @for (t of d.filhos; track t.id) {
+                    <li>
+                      {{ t.nome }}
+                      @if (t.pagina) { <span class="pagina">p. {{ t.pagina }}</span> }
+                      @if (t.filhos.length > 0) {
+                        <ul>
+                          @for (s of t.filhos; track s.id) {
+                            <li>{{ s.nome }} @if (s.pagina) { <span class="pagina">p. {{ s.pagina }}</span> }</li>
+                          }
+                        </ul>
+                      }
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        </mat-expansion-panel>
+      </mat-accordion>
+    } @else {
+      <h2>Conteúdo do edital aprovado</h2>
+      <p class="vazio">Nenhuma estrutura aprovada ainda. Extraia e aprove a estrutura de um edital para vê-la aqui.</p>
+    }
+  }
+
   <h2>Cargos deste concurso</h2>
   <ul class="cargos">
     @for (c of p.cargos; track c.cargoId) {
@@ -118,13 +168,67 @@
   <mat-card appearance="outlined">
     <mat-card-content>
       <h2>Adicionar outro cargo a este concurso</h2>
-      <form class="linha" (ngSubmit)="adicionarCargo()">
-        <mat-form-field appearance="outline" class="campo">
-          <mat-label>Nome do cargo</mat-label>
-          <input matInput [formControl]="novoCargo" placeholder="Ex.: Analista" />
-        </mat-form-field>
-        <button mat-flat-button type="submit" [disabled]="salvandoCargo()">Adicionar</button>
-      </form>
+      <p class="ajuda">
+        Os cargos são identificados no edital mais recente. Escolha um para criar a preparação dele.
+      </p>
+
+      <div class="acoes">
+        <button mat-stroked-button type="button" (click)="identificarCargos(cargosIdentificados() !== null)"
+                [disabled]="identificandoCargos() || editais().length === 0">
+          @if (identificandoCargos()) {
+            Lendo o edital...
+          } @else if (cargosIdentificados() !== null) {
+            Identificar novamente
+          } @else {
+            Identificar cargos no edital
+          }
+        </button>
+      </div>
+
+      @if (editais().length === 0) {
+        <p class="vazio">Envie o edital para identificar os cargos.</p>
+      } @else if (cargosIdentificados(); as todos) {
+        @if (cargosDisponiveis().length === 0) {
+          <p class="vazio">
+            @if (todos.length === 0) {
+              Nenhum cargo foi encontrado no edital.
+            } @else {
+              Todos os cargos identificados já estão neste concurso.
+            }
+          </p>
+        } @else {
+          <mat-accordion>
+            <mat-expansion-panel class="cargos-identificados">
+              <mat-expansion-panel-header>
+                <mat-panel-title>Cargos identificados no edital</mat-panel-title>
+                <mat-panel-description>{{ cargosDisponiveis().length }} disponíveis</mat-panel-description>
+              </mat-expansion-panel-header>
+          <ul class="lista">
+              @for (nome of cargosDisponiveis(); track nome) {
+                <li>
+                  <span class="nome">{{ nome }}</span>
+                  <button mat-flat-button type="button" (click)="adicionarCargoIdentificado(nome)"
+                          [disabled]="salvandoCargo()">
+                    Criar preparação
+                  </button>
+                </li>
+              }
+            </ul>
+            </mat-expansion-panel>
+          </mat-accordion>
+        }
+      }
+
+      <details class="outro-cargo">
+        <summary>Cargo não listado? Digite o nome</summary>
+        <form class="linha" (ngSubmit)="adicionarCargo()">
+          <mat-form-field appearance="outline" class="campo">
+            <mat-label>Nome do cargo</mat-label>
+            <input matInput [formControl]="novoCargo" placeholder="Ex.: Analista" />
+          </mat-form-field>
+          <button mat-stroked-button type="submit" [disabled]="salvandoCargo()">Adicionar</button>
+        </form>
+      </details>
     </mat-card-content>
   </mat-card>
 }

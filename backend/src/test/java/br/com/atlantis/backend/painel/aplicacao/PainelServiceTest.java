@@ -53,9 +53,15 @@ class PainelServiceTest {
     }
 
     @Test
-    void situacao_preEdital_informaEdital_naoAnexado() {
-        assertThat(PainelService.situacao(br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL))
+    void situacao_preEdital_semEdital_informaNaoAnexado() {
+        assertThat(PainelService.situacao(br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL, false))
                 .contains("edital ainda não anexado");
+    }
+
+    @Test
+    void situacao_preEdital_comEdital_informaAnexado() {
+        assertThat(PainelService.situacao(br.com.atlantis.backend.cadastro.dominio.Modalidade.PRE_EDITAL, true))
+                .isEqualTo("Pré-edital (edital anexado)");
     }
 
     @Test

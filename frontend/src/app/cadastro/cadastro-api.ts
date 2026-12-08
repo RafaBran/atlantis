@@ -1,3 +1,10 @@
+import type { CorPreparacao } from './cores';
+
+export interface AtualizacaoPreparacao {
+  modalidade?: Modalidade;
+  cor?: CorPreparacao;
+  cargo?: string;
+}
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -36,8 +43,23 @@ export class CadastroApi {
     return this.http.post<CargoResposta>(`${this.base}/concursos/${concursoId}/cargos`, { nome });
   }
 
-  criarPreparacao(cargoId: number, modalidade: Modalidade): Observable<PreparacaoResposta> {
-    return this.http.post<PreparacaoResposta>(`${this.base}/preparacoes`, { cargoId, modalidade });
+  /** Renomeia o órgão. Vale para todos os concursos e preparações dele. */
+  atualizarOrgao(id: number, nome: string): Observable<NomeResposta> {
+    return this.http.patch<NomeResposta>(`${this.base}/orgaos/${id}`, { nome });
+  }
+
+  /** Renomeia o concurso. Vale para todos os cargos dele. */
+  atualizarConcurso(id: number, nome: string): Observable<ConcursoResposta> {
+    return this.http.patch<ConcursoResposta>(`${this.base}/concursos/${id}`, { nome });
+  }
+
+  /** Edita a preparação. Só os campos enviados são alterados. */
+  atualizarPreparacao(id: number, dados: AtualizacaoPreparacao): Observable<PreparacaoResposta> {
+    return this.http.patch<PreparacaoResposta>(`${this.base}/preparacoes/${id}`, dados);
+  }
+
+  criarPreparacao(cargoId: number, modalidade: Modalidade, cor: CorPreparacao | null = null): Observable<PreparacaoResposta> {
+    return this.http.post<PreparacaoResposta>(`${this.base}/preparacoes`, { cargoId, modalidade, cor });
   }
 
   buscarPreparacao(id: number): Observable<PreparacaoResposta> {

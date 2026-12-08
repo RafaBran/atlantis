@@ -1,4 +1,5 @@
 // Contratos da tela operacional da preparação. Espelham PainelRespostas do backend.
+import type { CorPreparacao } from '../cadastro/cores';
 import { Modalidade } from '../cadastro/modelos';
 
 export interface PreparacaoResumo {
@@ -10,6 +11,7 @@ export interface PreparacaoResumo {
   orgaoId: number;
   orgao: string;
   modalidade: Modalidade;
+  cor: CorPreparacao;
   criadaEm: string;
 }
 

@@ -30,6 +30,7 @@ public final class CadastroRespostas {
                                      Long concursoId, String concurso,
                                      Long orgaoId, String orgao,
                                      Modalidade modalidade,
+                                     br.com.atlantis.backend.cadastro.dominio.CorPreparacao cor,
                                      Instant criadaEm) {
     }
 }

@@ -2,6 +2,7 @@ package br.com.atlantis.backend.extracao.api;
 
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.ExtracaoDetalhe;
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.ExtracaoResumo;
+import br.com.atlantis.backend.extracao.aplicacao.ExtracaoRespostas.OcorrenciasPreparacao;
 import br.com.atlantis.backend.extracao.aplicacao.ExtracaoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -43,9 +45,26 @@ public class ExtracaoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(extracoes.extrair(editalId, cargo));
     }
 
+    @GetMapping("/api/editais/{editalId}/cargos")
+    public List<String> cargosSalvos(@PathVariable Long editalId) {
+        return extracoes.cargosSalvos(editalId);
+    }
+
+    /** Usa os cargos salvos; com novamente=true, relê o edital com a IA e atualiza a lista. */
+    @PostMapping("/api/editais/{editalId}/cargos/identificar")
+    public List<String> identificarCargos(@PathVariable Long editalId,
+                                          @RequestParam(defaultValue = "false") boolean novamente) {
+        return extracoes.identificarCargos(editalId, novamente);
+    }
+
     @GetMapping("/api/preparacoes/{preparacaoId}/extracoes")
     public List<ExtracaoResumo> listar(@PathVariable Long preparacaoId) {
         return extracoes.listarDaPreparacao(preparacaoId);
+    }
+
+    @GetMapping("/api/preparacoes/{preparacaoId}/ocorrencias")
+    public OcorrenciasPreparacao ocorrencias(@PathVariable Long preparacaoId) {
+        return extracoes.ocorrenciasDaPreparacao(preparacaoId);
     }
 
     @GetMapping("/api/extracoes/{id}")

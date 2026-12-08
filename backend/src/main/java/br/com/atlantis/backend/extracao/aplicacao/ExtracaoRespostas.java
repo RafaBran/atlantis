@@ -21,6 +21,11 @@ public final class ExtracaoRespostas {
                          Integer pagina, Escopo escopo, String cargo, List<NoItem> filhos) {
     }
 
+    /** Estrutura de referência da preparação: a última extração aprovada (vazia se não houver). */
+    public record OcorrenciasPreparacao(Long extracaoId, Integer numeroVersaoEdital,
+                                        Instant aprovadaEm, List<NoItem> disciplinas) {
+    }
+
     public record ExtracaoDetalhe(Long id, StatusExtracao status, String modelo,
                                   int numeroVersaoEdital, String nomeArquivo,
                                   Instant criadaEm, Instant aprovadaEm,

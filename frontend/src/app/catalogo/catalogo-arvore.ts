@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -11,7 +12,8 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { mensagemDeErro } from '../cadastro/preparacoes-lista';
 import { CatalogoApi } from './catalogo-api';
-import { DisciplinaArvore } from './modelos';
+import { DisciplinaArvore, NivelConteudo, OrigemItem, PreparacaoOrigem } from './modelos';
+import { hexDaCor } from '../cadastro/cores';
 
 const MAX = 200;
 
@@ -22,6 +24,7 @@ const MAX = 200;
 @Component({
   selector: 'app-catalogo-arvore',
   imports: [
+    MatExpansionModule,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -38,6 +41,13 @@ export class CatalogoArvore {
   private readonly api = inject(CatalogoApi);
 
   readonly arvore = signal<DisciplinaArvore[]>([]);
+  readonly origens = signal<OrigemItem[]>([]);
+  readonly hexDaCor = hexDaCor;
+
+  /** Origens indexadas por nível e id, para consulta rápida na árvore. */
+  private readonly origensPorItem = computed(() =>
+    new Map(this.origens().map((o) => [`${o.nivel}:${o.itemId}`, o.preparacoes])),
+  );
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly mensagem = signal<string | null>(null);
@@ -67,6 +77,19 @@ export class CatalogoArvore {
 
   constructor() {
     this.carregar();
+    this.carregarOrigens();
+  }
+
+  /** Preparações de onde o item veio. Itens sem origem não têm tags. */
+  etiquetas(nivel: NivelConteudo, id: number): PreparacaoOrigem[] {
+    return this.origensPorItem().get(`${nivel}:${id}`) ?? [];
+  }
+
+  private carregarOrigens(): void {
+    this.api.listarOrigens().subscribe({
+      next: (lista) => this.origens.set(lista),
+      error: () => this.origens.set([]),
+    });
   }
 
   carregar(): void {

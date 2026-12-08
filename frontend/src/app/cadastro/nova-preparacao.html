@@ -34,6 +34,24 @@
 
   <p class="modalidade">Modalidade: <strong>Pré-edital</strong></p>
 
+  <div class="escolha-cor">
+    <span class="rotulo-campo">Cor da preparação</span>
+    <div class="cores" role="group" aria-label="Cor da preparação">
+      <button type="button" class="cor automatica" [class.escolhida]="corEscolhida() === null"
+              (click)="corEscolhida.set(null)" [attr.aria-pressed]="corEscolhida() === null">
+        Automática
+      </button>
+      @for (c of cores; track c.chave) {
+        <button type="button" class="cor" [class.escolhida]="corEscolhida() === c.chave"
+                [style.--cor]="c.hex" (click)="corEscolhida.set(c.chave)"
+                [attr.aria-pressed]="corEscolhida() === c.chave" [attr.aria-label]="c.rotulo" [attr.title]="c.rotulo">
+          <span class="ponto" aria-hidden="true"></span>
+        </button>
+      }
+    </div>
+    <p class="ajuda">A cor identifica esta preparação nas tags do catálogo e nos cartões.</p>
+  </div>
+
   @if (erro()) {
     <p class="erro" role="alert">{{ erro() }}</p>
   }

@@ -31,6 +31,10 @@ public class Preparacao {
     @Column(nullable = false, length = 20)
     private Modalidade modalidade;
 
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @jakarta.persistence.Column(nullable = false, length = 20)
+    private CorPreparacao cor;
+
     @Column(name = "criada_em", nullable = false, updatable = false)
     private Instant criadaEm;
 
@@ -38,9 +42,24 @@ public class Preparacao {
     }
 
     public Preparacao(Cargo cargo, Modalidade modalidade) {
+        this(cargo, modalidade, CorPreparacao.OCEANO);
+    }
+
+    public Preparacao(Cargo cargo, Modalidade modalidade, CorPreparacao cor) {
         this.cargo = cargo;
         this.modalidade = modalidade;
+        this.cor = cor;
         this.criadaEm = Instant.now();
+    }
+
+    /** Altera os dados editáveis da preparação. */
+    public void alterarDados(Modalidade modalidade, CorPreparacao cor) {
+        this.modalidade = modalidade;
+        this.cor = cor;
+    }
+
+    public CorPreparacao getCor() {
+        return cor;
     }
 
     public Long getId() {

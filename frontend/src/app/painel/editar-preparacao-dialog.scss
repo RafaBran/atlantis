@@ -1,0 +1,65 @@
+// Modal de edição dos dados da preparação.
+.formulario-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  // O rótulo flutuante do campo sobe acima da caixa; sem esse respiro, o conteúdo do modal o corta.
+  padding-top: 12px;
+}
+
+.campo-linha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rotulo-campo {
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.opcao {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--mat-sys-outline);
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+
+  &.escolhida {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary-container);
+  }
+}
+
+.cores .cor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+
+  .ponto {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--cor);
+  }
+
+  &.escolhida {
+    border-color: var(--mat-sys-on-surface);
+  }
+}

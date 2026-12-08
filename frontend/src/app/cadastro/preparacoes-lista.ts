@@ -1,12 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { RevisoesDoDia } from '../revisao/revisoes-do-dia';
 import { CadastroApi } from './cadastro-api';
+import { hexDaCor, nomeDaCor } from './cores';
 import { Modalidade, PreparacaoResposta } from './modelos';
 
 const ROTULOS_MODALIDADE: Record<Modalidade, string> = {
@@ -16,12 +18,15 @@ const ROTULOS_MODALIDADE: Record<Modalidade, string> = {
 
 @Component({
   selector: 'app-preparacoes-lista',
-  imports: [RouterLink, DatePipe, MatButtonModule, MatCardModule, MatProgressSpinnerModule],
+  imports: [RouterLink, DatePipe, MatButtonModule, MatCardModule, MatProgressSpinnerModule, RevisoesDoDia],
   templateUrl: './preparacoes-lista.html',
   styleUrl: './preparacoes-lista.scss',
 })
 export class PreparacoesLista {
   private readonly api = inject(CadastroApi);
+  private readonly router = inject(Router);
+  readonly hexDaCor = hexDaCor;
+  readonly nomeDaCor = nomeDaCor;
 
   readonly preparacoes = signal<PreparacaoResposta[]>([]);
   readonly carregando = signal(false);
@@ -44,6 +49,11 @@ export class PreparacoesLista {
         this.carregando.set(false);
       },
     });
+  }
+
+  /** O cartão inteiro abre a preparação. */
+  abrir(id: number): void {
+    this.router.navigate(['/preparacoes', id]);
   }
 
   rotuloModalidade(modalidade: Modalidade): string {

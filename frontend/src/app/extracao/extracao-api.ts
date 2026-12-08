@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { ExtracaoDetalhe, ExtracaoResumo } from './modelos';
+import { ExtracaoDetalhe, ExtracaoResumo, OcorrenciasPreparacao } from './modelos';
 
 /** Chamadas HTTP da extração por IA e da revisão. */
 @Injectable({ providedIn: 'root' })
@@ -15,6 +15,10 @@ export class ExtracaoApi {
 
   listarDaPreparacao(preparacaoId: number): Observable<ExtracaoResumo[]> {
     return this.http.get<ExtracaoResumo[]>(`/api/preparacoes/${preparacaoId}/extracoes`);
+  }
+
+  ocorrenciasDaPreparacao(preparacaoId: number): Observable<OcorrenciasPreparacao> {
+    return this.http.get<OcorrenciasPreparacao>(`/api/preparacoes/${preparacaoId}/ocorrencias`);
   }
 
   buscar(extracaoId: number): Observable<ExtracaoDetalhe> {
@@ -35,5 +39,15 @@ export class ExtracaoApi {
 
   descartar(extracaoId: number): Observable<ExtracaoDetalhe> {
     return this.http.post<ExtracaoDetalhe>(`/api/extracoes/${extracaoId}/descartar`, null);
+  }
+
+  /** Cargos já identificados para o edital, sem chamar a IA. */
+  cargosSalvos(editalId: number): Observable<string[]> {
+    return this.http.get<string[]>(`/api/editais/${editalId}/cargos`);
+  }
+
+  /** Usa os cargos salvos; com novamente=true, relê o edital com a IA e atualiza a lista. */
+  identificarCargos(editalId: number, novamente: boolean): Observable<string[]> {
+    return this.http.post<string[]>(`/api/editais/${editalId}/cargos/identificar?novamente=${novamente}`, null);
   }
 }
