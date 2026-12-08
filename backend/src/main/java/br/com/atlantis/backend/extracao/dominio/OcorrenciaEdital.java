@@ -105,6 +105,13 @@ public class OcorrenciaEdital {
         this.itemCatalogoId = catalogoId;
     }
 
+    /** Desfaz a ligação com o catálogo, quando o item ligado é excluído. Volta a pendente. */
+    public void desresolver() {
+        this.situacao = SituacaoOcorrencia.PENDENTE;
+        this.itemCatalogoNivel = null;
+        this.itemCatalogoId = null;
+    }
+
     public void ignorar() {
         this.situacao = SituacaoOcorrencia.IGNORADA;
     }

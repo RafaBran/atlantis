@@ -37,6 +37,11 @@ public class Topico {
         this.descricao = descricao;
     }
 
+    public void renomear(String nome, String descricao) {
+        this.nome = nome;
+        this.descricao = descricao;
+    }
+
     public Long getId() {
         return id;
     }

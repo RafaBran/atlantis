@@ -29,6 +29,16 @@ export class ExtracaoApi {
     return this.http.patch<ExtracaoDetalhe>(`/api/extracoes/${extracaoId}/itens/${itemId}`, { nome });
   }
 
+  /** Cria subtópicos a partir de um tópico, depois dos que ele já tem. */
+  criarSubtopicos(extracaoId: number, itemId: number, nomes: string[]): Observable<ExtracaoDetalhe> {
+    return this.http.post<ExtracaoDetalhe>(`/api/extracoes/${extracaoId}/itens/${itemId}/subtopicos`, { nomes });
+  }
+
+  /** Mescla o item com o irmão anterior do mesmo nível. */
+  mesclarComAnterior(extracaoId: number, itemId: number): Observable<ExtracaoDetalhe> {
+    return this.http.post<ExtracaoDetalhe>(`/api/extracoes/${extracaoId}/itens/${itemId}/mesclar-anterior`, {});
+  }
+
   removerItem(extracaoId: number, itemId: number): Observable<void> {
     return this.http.delete<void>(`/api/extracoes/${extracaoId}/itens/${itemId}`);
   }

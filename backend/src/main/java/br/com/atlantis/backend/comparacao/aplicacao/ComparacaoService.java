@@ -182,8 +182,26 @@ public class ComparacaoService {
     }
 
     private static String descricaoDe(OcorrenciaEdital o) {
-        String t = o.getTextoOriginal();
-        if (t == null || t.isBlank()) {
+        return limparDescricao(o.getTextoOriginal(), o.getNome());
+    }
+
+    /**
+     * Descrição do tópico a partir do texto do edital. Tira a numeração do edital ("4.") e o nome do tópico
+     * quando o texto o repete no início, porque o nome já aparece no catálogo.
+     */
+    static String limparDescricao(String texto, String nomeTopico) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        String t = texto.strip().replaceFirst("^\\d+[.)]\\s*", "");
+        if (nomeTopico != null && !nomeTopico.isBlank()) {
+            String nome = nomeTopico.strip();
+            if (t.regionMatches(true, 0, nome, 0, nome.length())) {
+                t = t.substring(nome.length()).replaceFirst("^\\s*[:.\\-–]\\s*", "");
+            }
+        }
+        t = t.strip();
+        if (t.isEmpty()) {
             return null;
         }
         return t.length() > TAMANHO_DESCRICAO ? t.substring(0, TAMANHO_DESCRICAO) : t;

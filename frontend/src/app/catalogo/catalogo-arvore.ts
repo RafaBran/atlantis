@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Observable } from 'rxjs';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 
 import { mensagemDeErro } from '../cadastro/preparacoes-lista';
-import { CatalogoApi } from './catalogo-api';
+import { CatalogoApi, ImpactoExclusao, NivelCatalogo } from './catalogo-api';
 import { DisciplinaArvore, NivelConteudo, OrigemItem, PreparacaoOrigem } from './modelos';
 import { hexDaCor } from '../cadastro/cores';
 
@@ -24,6 +25,7 @@ const MAX = 200;
 @Component({
   selector: 'app-catalogo-arvore',
   imports: [
+    NgTemplateOutlet,
     MatExpansionModule,
     ReactiveFormsModule,
     RouterLink,
@@ -51,6 +53,16 @@ export class CatalogoArvore {
   readonly carregando = signal(false);
   readonly erro = signal<string | null>(null);
   readonly mensagem = signal<string | null>(null);
+
+  /** Item em edição, identificado por nivel:id. */
+  readonly editando = signal<string | null>(null);
+  readonly formEdicao = new FormGroup({
+    nome: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
+    descricao: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
+  });
+  /** Item aguardando confirmação de exclusão, com o impacto já calculado pelo servidor. */
+  readonly excluindo = signal<{ chave: string; nivel: NivelCatalogo; id: number; impacto: ImpactoExclusao } | null>(null);
+  readonly chaveDe = chaveDe;
 
   /** Lista plana de tópicos, para o select do formulário de subtópico. */
   readonly topicosPlanos = computed(() =>
@@ -107,6 +119,62 @@ export class CatalogoArvore {
     });
   }
 
+  iniciarEdicao(nivel: NivelCatalogo, id: number, nome: string, descricao: string | null): void {
+    this.excluindo.set(null);
+    this.editando.set(chaveDe(nivel, id));
+    this.formEdicao.reset({ nome, descricao: descricao ?? '' });
+  }
+
+  cancelarEdicao(): void {
+    this.editando.set(null);
+  }
+
+  salvarEdicao(nivel: NivelCatalogo, id: number): void {
+    if (this.formEdicao.invalid) {
+      this.formEdicao.markAllAsTouched();
+      return;
+    }
+    const v = this.formEdicao.getRawValue();
+    const corpo = nivel === 'topicos' ? { nome: v.nome.trim(), descricao: v.descricao } : { nome: v.nome.trim() };
+    this.api.renomearItem(nivel, id, corpo).subscribe({
+      next: () => {
+        this.editando.set(null);
+        this.mensagem.set('Item atualizado.');
+        this.carregar();
+      },
+      error: (e: unknown) => this.erro.set(mensagemDeErro(e, 'Não foi possível salvar as alterações.')),
+    });
+  }
+
+  /** Calcula o impacto antes de pedir confirmação: quais preparações perdem o item. */
+  pedirExclusao(nivel: NivelCatalogo, id: number): void {
+    this.editando.set(null);
+    this.erro.set(null);
+    this.api.impactoExclusao(nivel, id).subscribe({
+      next: (impacto) => this.excluindo.set({ chave: chaveDe(nivel, id), nivel, id, impacto }),
+      error: (e: unknown) => this.erro.set(mensagemDeErro(e, 'Não foi possível calcular o impacto da exclusão.')),
+    });
+  }
+
+  cancelarExclusao(): void {
+    this.excluindo.set(null);
+  }
+
+  confirmarExclusao(): void {
+    const ex = this.excluindo();
+    if (!ex) {
+      return;
+    }
+    this.api.excluirItem(ex.nivel, ex.id).subscribe({
+      next: () => {
+        this.excluindo.set(null);
+        this.mensagem.set('Item excluído.');
+        this.carregar();
+      },
+      error: (e: unknown) => this.erro.set(mensagemDeErro(e, 'Não foi possível excluir o item.')),
+    });
+  }
+
   salvarDisciplina(): void {
     if (this.formDisciplina.invalid) {
       this.formDisciplina.markAllAsTouched();
@@ -158,4 +226,9 @@ export class CatalogoArvore {
       error: (e: unknown) => this.erro.set(mensagemDeErro(e, 'Não foi possível salvar.')),
     });
   }
+}
+
+/** Chave do item na tela: nível e id. */
+export function chaveDe(nivel: NivelCatalogo, id: number): string {
+  return `${nivel}:${id}`;
 }

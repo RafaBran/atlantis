@@ -74,6 +74,22 @@ public class ItemExtraido {
         this.nome = novoNome;
     }
 
+    /** Passa o item para outro pai, na posição dada. Usado ao mesclar um item com o anterior. */
+    public void mudarPai(ItemExtraido novoPai, int novaOrdem) {
+        this.pai = novoPai;
+        this.ordem = novaOrdem;
+    }
+
+    /** Acrescenta texto original ao final, separado por quebra de linha. */
+    public void acrescentarTexto(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return;
+        }
+        this.textoOriginal = (textoOriginal == null || textoOriginal.isBlank())
+                ? texto
+                : textoOriginal + "\n" + texto;
+    }
+
     public Long getId() {
         return id;
     }

@@ -42,8 +42,8 @@
   }
 
   <ul class="arvore">
-    @for (d of e.disciplinas; track d.id) {
-      <ng-container *ngTemplateOutlet="no; context: { $implicit: d, nivelRotulo: 'Disciplina' }"></ng-container>
+    @for (d of e.disciplinas; track d.id; let i = $index) {
+      <ng-container *ngTemplateOutlet="no; context: { $implicit: d, nivelRotulo: 'Disciplina', temAnterior: i > 0 }"></ng-container>
     }
   </ul>
 
@@ -58,7 +58,7 @@
 }
 
 <!-- Um nó da árvore. Recursivo: disciplina → tópicos → subtópicos. -->
-<ng-template #no let-item let-rotulo="nivelRotulo">
+<ng-template #no let-item let-rotulo="nivelRotulo" let-temAnterior="temAnterior">
   <li class="no">
     <div class="linha">
       @if (editandoId() === item.id) {
@@ -81,6 +81,16 @@
         @if (proposta()) {
           <button mat-stroked-button type="button" (click)="iniciarEdicao(item)">Editar</button>
           <button mat-stroked-button type="button" (click)="remover(item)" [disabled]="ocupado()">Remover</button>
+          @if (item.nivel === 'TOPICO') {
+            <button mat-stroked-button type="button" (click)="iniciarDivisao(item)" [disabled]="ocupado()">
+              Dividir em subtópicos
+            </button>
+          }
+          @if (temAnterior && item.nivel !== 'DISCIPLINA') {
+            <button mat-stroked-button type="button" (click)="mesclarComAnterior(item)" [disabled]="ocupado()">
+              Mesclar com anterior
+            </button>
+          }
         }
       }
     </div>
@@ -92,10 +102,26 @@
       </details>
     }
 
+    @if (proposta() && dividindoId() === item.id) {
+      <div class="divisao">
+        <mat-form-field appearance="outline" class="campo">
+          <mat-label>Subtópicos (um por linha)</mat-label>
+          <textarea matInput [formControl]="textoDivisao" rows="6"></textarea>
+          <mat-hint>Sugestão tirada do texto original. Ajuste antes de criar.</mat-hint>
+        </mat-form-field>
+        <div class="acoes">
+          <button mat-flat-button type="button" (click)="salvarDivisao(item)" [disabled]="ocupado()">
+            Criar subtópicos
+          </button>
+          <button mat-stroked-button type="button" (click)="cancelarDivisao()">Cancelar</button>
+        </div>
+      </div>
+    }
+
     @if (item.filhos.length > 0) {
       <ul>
-        @for (f of item.filhos; track f.id) {
-          <ng-container *ngTemplateOutlet="no; context: { $implicit: f, nivelRotulo: f.nivel === 'TOPICO' ? 'Tópico' : 'Subtópico' }"></ng-container>
+        @for (f of item.filhos; track f.id; let i = $index) {
+          <ng-container *ngTemplateOutlet="no; context: { $implicit: f, nivelRotulo: f.nivel === 'TOPICO' ? 'Tópico' : 'Subtópico', temAnterior: i > 0 }"></ng-container>
         }
       </ul>
     }

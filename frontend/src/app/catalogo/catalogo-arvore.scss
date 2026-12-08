@@ -119,3 +119,40 @@
     background: var(--cor);
   }
 }
+
+// Edição e exclusão de itens do catálogo.
+.linha-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.acoes-item {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.perigo {
+  color: var(--mat-sys-error);
+}
+
+.form-edicao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.confirmacao {
+  margin: 8px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--mat-sys-error);
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-lowest);
+
+  ul {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+}

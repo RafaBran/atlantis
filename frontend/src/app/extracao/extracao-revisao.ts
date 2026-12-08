@@ -14,6 +14,19 @@ import { ExtracaoApi } from './extracao-api';
 import { ExtracaoDetalhe, NoItem } from './modelos';
 
 /**
+ * Sugere a divisão de um texto em itens: uma frase por item, separadas por quebra de linha, ponto final
+ * ou ponto e vírgula, sem remover marcadores de lista. Não separa números como 9.985.
+ */
+export function dividirEmItens(texto: string): string[] {
+  return texto
+    .split(/\n+/)
+    // Não separa logo depois de um número de lista ("1. Ecologia"), para não deixar "1." sozinho.
+    .flatMap((linha) => linha.split(/(?<=[.;])(?<!(?:^|\s)\d+\.)\s+/))
+    .map((trecho) => trecho.replace(/^\s*(?:[•\-–]|\d+[.)]|[a-zA-Z][.)])\s+/, '').trim())
+    .filter((trecho) => trecho.length > 0);
+}
+
+/**
  * Revisão de uma extração feita pela IA. Enquanto for proposta, o responsável pode renomear
  * e remover itens. Só a aprovação torna a estrutura de referência; nada vai ao catálogo sozinho.
  */
@@ -50,6 +63,10 @@ export class ExtracaoRevisao {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(200)],
   });
+
+  readonly dividindoId = signal<number | null>(null);
+  /** Um subtópico por linha. Começa com a sugestão tirada do texto original, editável antes de criar. */
+  readonly textoDivisao = new FormControl('', { nonNullable: true });
 
   readonly proposta = computed(() => this.extracao()?.status === 'PROPOSTA');
 
@@ -95,6 +112,32 @@ export class ExtracaoRevisao {
 
   remover(item: NoItem): void {
     this.executar(this.api.removerItem(this.extracaoId, item.id), "Item removido.");
+  }
+
+  iniciarDivisao(item: NoItem): void {
+    this.dividindoId.set(item.id);
+    this.textoDivisao.setValue(dividirEmItens(item.textoOriginal ?? item.nome).join('\n'));
+  }
+
+  cancelarDivisao(): void {
+    this.dividindoId.set(null);
+  }
+
+  salvarDivisao(item: NoItem): void {
+    const nomes = this.textoDivisao.value.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
+    if (nomes.length === 0) {
+      this.erro.set('Informe ao menos um subtópico.');
+      return;
+    }
+    this.executar(
+      this.api.criarSubtopicos(this.extracaoId, item.id, nomes),
+      'Subtópicos criados.',
+      () => this.dividindoId.set(null),
+    );
+  }
+
+  mesclarComAnterior(item: NoItem): void {
+    this.executar(this.api.mesclarComAnterior(this.extracaoId, item.id), 'Item mesclado com o anterior.');
   }
 
   aprovar(): void {

@@ -96,6 +96,9 @@
           <span class="selo pequeno">{{ d.topicos.length }} {{ d.topicos.length === 1 ? 'tópico' : 'tópicos' }}</span>
         </header>
 
+        <div class="linha-acoes">
+          <ng-container *ngTemplateOutlet="acoes; context: { nivel: 'disciplinas', id: d.id, nome: d.nome, descricao: null }"></ng-container>
+        </div>
         @if (d.topicos.length === 0) {
           <p class="sem-itens">Sem tópicos cadastrados.</p>
         } @else {
@@ -114,6 +117,7 @@
                     <span class="etiqueta" [style.--cor]="hexDaCor(p.cor)">{{ p.rotulo }}</span>
                   }
                 </span>
+                <ng-container *ngTemplateOutlet="acoes; context: { nivel: 'topicos', id: t.id, nome: t.nome, descricao: t.descricao }"></ng-container>
                 @if (t.descricao) {
                   <p class="descricao">{{ t.descricao }}</p>
                 }
@@ -127,6 +131,7 @@
                         @for (p of etiquetas('SUBTOPICO', s.id); track p.preparacaoId) {
                           <span class="etiqueta" [style.--cor]="hexDaCor(p.cor)">{{ p.rotulo }}</span>
                         }
+                        <ng-container *ngTemplateOutlet="acoes; context: { nivel: 'subtopicos', id: s.id, nome: s.nome, descricao: null }"></ng-container>
                       </li>
                     }
                   </ul>
@@ -139,3 +144,56 @@
     }
   </div>
 }
+
+<!-- Ações de um item do catálogo: editar, excluir, e o formulário ou a confirmação de cada uma. -->
+<ng-template #acoes let-nivel="nivel" let-id="id" let-nome="nome" let-descricao="descricao">
+  <div class="acoes-item">
+    <button mat-button type="button" (click)="iniciarEdicao(nivel, id, nome, descricao)">Editar</button>
+    <button mat-button type="button" class="perigo" (click)="pedirExclusao(nivel, id)">Excluir</button>
+  </div>
+
+  @if (editando() === chaveDe(nivel, id)) {
+    <form class="form-edicao" [formGroup]="formEdicao" (ngSubmit)="salvarEdicao(nivel, id)">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" maxlength="200" />
+      </mat-form-field>
+      @if (nivel === 'topicos') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Descrição</mat-label>
+          <textarea matInput formControlName="descricao" rows="4" maxlength="1000"></textarea>
+        </mat-form-field>
+      }
+      <div class="acoes">
+        <button mat-flat-button type="submit" [disabled]="formEdicao.invalid">Salvar</button>
+        <button mat-stroked-button type="button" (click)="cancelarEdicao()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (excluindo(); as ex) {
+    @if (ex.chave === chaveDe(nivel, id)) {
+      <div class="confirmacao" role="alert">
+        <p><strong>Excluir “{{ nome }}”?</strong>
+          @if (ex.impacto.itens > 1) {
+            Os {{ ex.impacto.itens - 1 }} itens abaixo dele também serão removidos.
+          }
+        </p>
+        @if (ex.impacto.preparacoes.length > 0) {
+          <p>Estas preparações perdem este conteúdo e o estudo associado a ele ({{ ex.impacto.vinculos }} vínculo(s)):</p>
+          <ul>
+            @for (p of ex.impacto.preparacoes; track p) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        } @else {
+          <p>Nenhuma preparação usa este item.</p>
+        }
+        <div class="acoes">
+          <button mat-flat-button type="button" class="perigo" (click)="confirmarExclusao()">Excluir definitivamente</button>
+          <button mat-stroked-button type="button" (click)="cancelarExclusao()">Cancelar</button>
+        </div>
+      </div>
+    }
+  }
+</ng-template>

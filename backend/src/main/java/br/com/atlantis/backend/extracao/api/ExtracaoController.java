@@ -25,6 +25,9 @@ import java.util.List;
 @RestController
 public class ExtracaoController {
 
+    public record CriarSubtopicosRequest(List<String> nomes) {
+    }
+
     public record RenomearRequest(String nome) {
     }
 
@@ -76,6 +79,17 @@ public class ExtracaoController {
     public ExtracaoDetalhe renomear(@PathVariable Long id, @PathVariable Long itemId,
                                     @RequestBody RenomearRequest request) {
         return extracoes.renomearItem(id, itemId, request == null ? null : request.nome());
+    }
+
+    @PostMapping("/api/extracoes/{id}/itens/{itemId}/subtopicos")
+    public ExtracaoDetalhe criarSubtopicos(@PathVariable Long id, @PathVariable Long itemId,
+                                           @RequestBody CriarSubtopicosRequest request) {
+        return extracoes.criarSubtopicos(id, itemId, request == null ? null : request.nomes());
+    }
+
+    @PostMapping("/api/extracoes/{id}/itens/{itemId}/mesclar-anterior")
+    public ExtracaoDetalhe mesclarComAnterior(@PathVariable Long id, @PathVariable Long itemId) {
+        return extracoes.mesclarComAnterior(id, itemId);
     }
 
     @DeleteMapping("/api/extracoes/{id}/itens/{itemId}")

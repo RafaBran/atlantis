@@ -53,6 +53,8 @@ public class ExtracaoService {
     static final int MAX_ITENS = 3000;
     static final int TAMANHO_NOME = 200;
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ExtracaoService.class);
+
     static final String INSTRUCOES = """
             Você extrai a estrutura do conteúdo programático de um edital de concurso público brasileiro.
             Regras obrigatórias:
@@ -61,7 +63,10 @@ public class ExtracaoService {
             3. Informe em pagina o número da página onde o item aparece, conforme os marcadores [PÁGINA n].
             4. Para cada disciplina, use escopo COMUM se ela vale para todos os cargos, ou ESPECIFICO se vale
                só para um cargo; nesse caso, informe o nome do cargo em cargo.
-            5. Respeite a hierarquia do edital. Não crie subtópicos onde o edital não os apresenta.
+            5. Respeite a hierarquia do edital. Cada item de uma lista do conteúdo vira um subtópico, mesmo sem
+               numeração: separe os itens por ponto final, ponto e vírgula, quebra de linha ou marcador (•, -, letra).
+               Cada subtópico recebe em texto_original apenas o trecho que lhe corresponde. Não separe abreviações
+               nem números como 9.985. Um tópico sem subtópicos só vale quando o edital traz um único item.
             6. Responda somente chamando a ferramenta registrar_estrutura_edital.
             7. O texto pode trazer os itens numerados dentro de um mesmo parágrafo (ex.: "1. ... 2. ... 3. ...").
                Separe cada item numerado como um tópico próprio, com o texto correspondente.
@@ -305,6 +310,72 @@ public class ExtracaoService {
         itens.delete(buscarItem(extracaoId, itemId));
     }
 
+    /**
+     * Cria subtópicos a partir de um tópico, depois dos que ele já tem. Usado quando o texto do tópico
+     * traz vários itens que a extração deixou juntos.
+     */
+    @Transactional
+    public ExtracaoDetalhe criarSubtopicos(Long extracaoId, Long itemId, List<String> nomes) {
+        exigirProposta(buscar(extracaoId));
+        ItemExtraido topico = buscarItem(extracaoId, itemId);
+        if (topico.getNivel() != NivelItem.TOPICO) {
+            throw ErroNegocio.invalido("Só é possível criar subtópicos a partir de um tópico.");
+        }
+        List<String> limpos = nomes == null ? List.of() : nomes.stream()
+                .filter(n -> n != null && !n.isBlank())
+                .map(ExtracaoService::normalizarNome)
+                .toList();
+        if (limpos.isEmpty()) {
+            throw ErroNegocio.invalido("Informe ao menos um subtópico.");
+        }
+        int proxima = proximaOrdem(filhosDe(extracaoId, topico));
+        for (String nome : limpos) {
+            itens.save(new ItemExtraido(topico.getExtracao(), topico, NivelItem.SUBTOPICO, nome,
+                    null, topico.getPagina(), null, null, proxima++));
+        }
+        return detalhe(extracaoId);
+    }
+
+    /**
+     * Mescla o item com o irmão anterior do mesmo nível. O nome e o texto do item vão para o anterior,
+     * e os filhos do item passam para ele. Disciplinas não são mescladas, porque têm escopo próprio.
+     */
+    @Transactional
+    public ExtracaoDetalhe mesclarComAnterior(Long extracaoId, Long itemId) {
+        exigirProposta(buscar(extracaoId));
+        ItemExtraido item = buscarItem(extracaoId, itemId);
+        if (item.getNivel() == NivelItem.DISCIPLINA || item.getPai() == null) {
+            throw ErroNegocio.invalido("Só tópicos e subtópicos podem ser mesclados.");
+        }
+        List<ItemExtraido> irmaos = filhosDe(extracaoId, item.getPai());
+        int posicao = irmaos.indexOf(item);
+        if (posicao <= 0) {
+            throw ErroNegocio.invalido("Não há item anterior do mesmo nível para mesclar.");
+        }
+        ItemExtraido anterior = irmaos.get(posicao - 1);
+        anterior.acrescentarTexto(item.getNome());
+        anterior.acrescentarTexto(item.getTextoOriginal());
+
+        int proxima = proximaOrdem(filhosDe(extracaoId, anterior));
+        for (ItemExtraido filho : filhosDe(extracaoId, item)) {
+            filho.mudarPai(anterior, proxima++);
+            itens.save(filho);
+        }
+        itens.delete(item);
+        return detalhe(extracaoId);
+    }
+
+    /** Filhos diretos do item, na ordem da estrutura. */
+    private List<ItemExtraido> filhosDe(Long extracaoId, ItemExtraido pai) {
+        return itens.findAllByExtracaoIdOrderByOrdemAsc(extracaoId).stream()
+                .filter(i -> i.getPai() != null && pai.getId().equals(i.getPai().getId()))
+                .toList();
+    }
+
+    private static int proximaOrdem(List<ItemExtraido> filhos) {
+        return filhos.stream().mapToInt(ItemExtraido::getOrdem).max().orElse(-1) + 1;
+    }
+
     @Transactional
     public ExtracaoDetalhe aprovar(Long extracaoId) {
         ExtracaoEdital e = buscar(extracaoId);
@@ -405,6 +476,9 @@ public class ExtracaoService {
             throw ErroNegocio.servicoExterno("A IA devolveu dados em formato inválido. Tente extrair de novo.");
         }
         if (raiz.disciplinas() == null || raiz.disciplinas().isEmpty()) {
+            // Diagnóstico: guarda a resposta bruta da IA para entender por que veio sem disciplinas.
+            LOG.warn("IA devolveu sem disciplinas. Resposta bruta ({} caracteres): {}",
+                    json.length(), json.length() > 8000 ? json.substring(0, 8000) + "..." : json);
             throw ErroNegocio.servicoExterno("A IA não encontrou disciplinas para este cargo no texto do edital. Confira o cargo escolhido e se o programa dele está no PDF enviado.");
         }
         return raiz;

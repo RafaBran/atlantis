@@ -152,12 +152,12 @@ public class VinculoConteudo {
         return etapaRevisao;
     }
 
-    public Long getId() {
-        return id;
-    }
-
     public Preparacao getPreparacao() {
         return preparacao;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public NivelConteudo getNivel() {

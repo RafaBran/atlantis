@@ -9,6 +9,13 @@ import java.util.Optional;
 
 public interface VinculoConteudoRepository extends JpaRepository<VinculoConteudo, Long> {
 
+    List<VinculoConteudo> findAllByDisciplinaIdIn(java.util.Collection<Long> ids);
+
+    List<VinculoConteudo> findAllByTopicoIdIn(java.util.Collection<Long> ids);
+
+    List<VinculoConteudo> findAllBySubtopicoIdIn(java.util.Collection<Long> ids);
+
+
     List<VinculoConteudo> findAllByPreparacaoIdOrderByIdAsc(Long preparacaoId);
 
     Optional<VinculoConteudo> findByIdAndPreparacaoId(Long id, Long preparacaoId);
